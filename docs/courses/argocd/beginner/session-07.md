@@ -17,6 +17,10 @@ Connect a private Git source securely; restrict allowed source and destination; 
 
 Repository credentials grant read access to private source files. Store credentials in Argo CD rather than committing a token in a manifest. Use a separate disposable private repository and a read-only credential limited to that repository. An AppProject defines acceptable sources, destination namespaces and resource policies; the default project is intentionally broad. Project restrictions are distinct from user RBAC and should be tailored to team boundaries.
 
+![Repository credentials let Argo CD read a private source. The AppProject separately checks whether the application's source, destination, and resource types are allowed.](/visuals/argocd-101/session-07.svg)
+
+*In the lab, a repository can be readable while the AppProject still rejects the wrong destination namespace.*
+
 ## Hands-on lab
 
 Apply an AppProject allowing only your fork and the demo namespace. Move the Application into the project. Demonstrate rejection of a wrong destination using local validation and connect a separate private test repository if available.

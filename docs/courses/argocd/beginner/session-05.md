@@ -17,6 +17,10 @@ Enable automated sync; demonstrate self-healing; distinguish pruning from synchr
 
 Automated sync makes approved Git changes eligible for application without a manual click. Self-healing additionally corrects unsupported live edits that diverge from Git. Pruning allows removal of tracked resources no longer declared in Git. It is a deletion capability, so use a harmless disposable resource for the first test. Review configuration changes before merging and avoid enabling destructive automation blindly in real environments.
 
+![Automated sync applies Git changes. Its self-heal option corrects live-only edits, and its auto-prune option removes tracked resources deleted from Git.](/visuals/argocd-101/session-05.svg)
+
+*In the lab, predict what each setting will do before changing replicas or removing the disposable ConfigMap.*
+
 ## Hands-on lab
 
 Enable auto-sync, commit a new replica target, deliberately scale the live Deployment, and observe convergence. Remove the disposable ConfigMap from Git to observe pruning.

@@ -17,6 +17,10 @@ Distinguish desired state from live state; describe the pull-based reconciliatio
 
 When a deployment is launched directly by a CI pipeline, delivery stops when the pipeline exits. GitOps makes the desired configuration a versioned contract and introduces an ongoing reconciliation process. An image build still belongs in CI; Argo CD consumes deployable configuration. The application controller compares desired and observed resources; the repository server prepares manifests; the API server exposes the user interface and API. State comparison and workload health answer different questions.
 
+![CI builds the image; Argo CD pulls the desired state from Git, compares it with the live cluster, and applies changes on sync.](/visuals/argocd-101/session-01.svg)
+
+*In the lab, Git calls for one replica while the cluster runs two. Think about which arrow is missing when you manage the Deployment with `kubectl apply` alone.*
+
 ## Hands-on lab
 
 Compare declarative YAML with an intentionally changed live Deployment. Record both replica counts and explain which state would win if a reconciler were enforcing Git.

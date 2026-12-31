@@ -17,6 +17,10 @@ Create an Application from a Git source; manually synchronize it; interpret the 
 
 An Application links a source repository, a tracked revision and a manifest path to a destination. Initially, creating the definition registers the desired state without deploying workloads when manual sync is selected. Sync applies the intended resources. Health describes whether managed resources are operating successfully; sync status describes whether they match the rendered configuration. A healthy workload may be out of sync, and a failed workload may match Git exactly.
 
+![An Argo CD Application connects a Git repository, revision, and path to a destination cluster and namespace. Sync measures whether resources match; health measures how they are running.](/visuals/argocd-101/session-03.svg)
+
+*After your first sync, check both signals: `Synced` says the cluster matches Git; `Healthy` says the application is operating as expected.*
+
 ## Hands-on lab
 
 Deploy the demo website from your learner repository. Compare status before and after synchronizing, inspect the tree and open the site through a port-forward.

@@ -17,6 +17,10 @@ Interpret deployment history; distinguish a temporary rollback from a Git revert
 
 GitOps can deploy an incorrect configuration just as reliably as a correct one. Deployment history identifies previously applied revisions; Kubernetes events reveal workload failures. A temporary history rollback moves the cluster to a prior revision, but the tracked branch still points at the faulty change. Reverting the offending commit creates an auditable desired-state correction. In this beginner lab use manual sync when demonstrating a history rollback; then fix Git permanently.
 
+![A history rollback restores a prior revision in the cluster but leaves Git pointing at the bad commit. A Git revert creates a new fix commit that the cluster can sync to.](/visuals/argocd-101/session-06.svg)
+
+*After the rollback, compare the live revision with the tracked branch. They only agree again after Git is corrected and synced.*
+
 ## Hands-on lab
 
 Create a commit with a nonexistent image tag, observe failed rollout symptoms, inspect history, perform a temporary rollback and revert the bad commit.

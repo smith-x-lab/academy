@@ -49,6 +49,6 @@ See [publishing](docs/getting-started/publishing.md).
 ## License
 
 - **Code:** [Apache License 2.0](LICENSE) applies to original site code, scripts, workflows, lab manifests, and code examples, including examples embedded in lessons.
-- **Course content:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT) applies to original lessons, quizzes, and explanatory text, including lab instructions. When sharing or adapting this material, credit **SmithX Academy**, link to the source and the license, and indicate any changes.
+- **Course content:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT) applies to original lessons, quizzes, course illustrations, and explanatory text, including lab instructions. When sharing or adapting this material, credit **SmithX Academy**, link to the source and the license, and indicate any changes.
 
 Third-party material is not relicensed by this repository. Follow the applicable third-party terms and retain existing notices and source attribution.

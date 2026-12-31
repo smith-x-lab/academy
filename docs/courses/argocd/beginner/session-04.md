@@ -17,6 +17,10 @@ Read an Application manifest; manage its source and destination declaratively; i
 
 An Application is itself a Kubernetes custom resource. Managing its specification in a file allows review and repeatable setup. Keep the Application file outside the workload source directory so Argo CD does not inadvertently deploy its own definition. Use an explicit branch for this learning workflow, and commit workload changes before asking Argo CD to reconcile. A refresh updates comparison; a sync applies changes.
 
+![A Git commit changes the desired state. Argo CD renders it, refreshes the comparison, and shows a diff before a manual sync applies the change to the cluster.](/visuals/argocd-101/session-04.svg)
+
+*In this lab, refresh and inspect the diff before syncing. The website and replica count do not change just because the diff is visible.*
+
 ## Hands-on lab
 
 Apply the supplied Application template after substituting your fork URL. Commit a change to the website and scale configuration, refresh, inspect the diff and sync.

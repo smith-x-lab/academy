@@ -17,6 +17,10 @@ Verify the Kubernetes context; install a pinned release of Argo CD; log in using
 
 Use a disposable Kubernetes cluster so that learning exercises cannot modify a production environment. Argo CD installs its own custom resource types and controllers. The server, repo server and controller have separate responsibilities, which helps locate problems. A local port-forward exposes the dashboard only on your machine. A self-signed test certificate is acceptable only in this isolated setup; use trusted TLS for real servers.
 
+![The browser and Argo CD CLI reach the API server in the k3d lab through a localhost port-forward. The repo server renders manifests, and the application controller reconciles resources.](/visuals/argocd-101/session-02.svg)
+
+*If localhost stops responding, check the port-forward separately from the Argo CD Pods. Closing the forward does not stop the controllers.*
+
 ## Hands-on lab
 
 Install Argo CD, inspect Pods and custom resources, then connect the CLI and dashboard. Change the initial admin password and keep it out of submissions.

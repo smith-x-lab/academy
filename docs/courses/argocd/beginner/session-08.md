@@ -17,6 +17,10 @@ Diagnose comparison vs workload failures; recover an incorrect Git path; demonst
 
 Start troubleshooting by asking whether Argo CD can fetch and render the target, apply it, and assess deployed resources. Repository or manifest errors often show as comparison conditions; inspect the repo server. Apply or reconciliation issues may require the application controller. Workload failures require Kubernetes events and logs. A refresh is useful after a corrected Git change; hard refresh can invalidate stale rendered manifests. Keep the diagnosis anchored in observable evidence rather than repeatedly forcing sync.
 
+![Troubleshooting by stage: check Application conditions and repo-server logs for fetch or render failures, sync details and controller logs for apply failures, and Pod events and logs for workload failures.](/visuals/argocd-101/session-08.svg)
+
+*The wrong-path exercise fails before apply. Check whether Argo CD can render the source before investigating Pods.*
+
 ## Hands-on lab
 
 Exercise a wrong manifest path, restore the path, then complete an independent release changing the site content and number of replicas. Verify self-healing and collect evidence before cleanup.
