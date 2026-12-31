@@ -1,6 +1,6 @@
 ---
 title: "Repositories and AppProjects"
-description: "Connect a private Git source securely; restrict allowed source and destination; diagnose an invalid project request."
+description: "Configure an AppProject that permits the learner repository and demo namespace."
 prev: {"text":"06. Rollback and recovery","link":"/courses/argocd/beginner/session-06"}
 next: {"text":"08. Troubleshooting and final project","link":"/courses/argocd/beginner/session-08"}
 ---
@@ -11,11 +11,14 @@ next: {"text":"08. Troubleshooting and final project","link":"/courses/argocd/be
 
 ## Learning objectives
 
-Connect a private Git source securely; restrict allowed source and destination; diagnose an invalid project request.
+- Configure an AppProject that permits the learner repository and demo namespace.
+- Demonstrate that the project rejects an Application targeting a forbidden namespace without syncing it.
+- Distinguish credentials for reading a repository from AppProject rules that constrain an Application.
 
 ## Concepts
 
-Repository credentials grant read access to private source files. Store credentials in Argo CD rather than committing a token in a manifest. Use a separate disposable private repository and a read-only credential limited to that repository. An AppProject defines acceptable sources, destination namespaces and resource policies; the default project is intentionally broad. Project restrictions are distinct from user RBAC and should be tailored to team boundaries.
+- **Repository credentials** answer whether Argo CD can read a private source. Store any token in Argo CD, not Git. For the optional exercise, scope it to one disposable repository with read-only access.
+- **AppProject policy** answers whether an Application may use a source, deploy to a destination, or manage certain resource kinds. It is separate from repository authentication and user-level RBAC.
 
 ![Repository credentials let Argo CD read a private source. The AppProject separately checks whether the application's source, destination, and resource types are allowed.](/visuals/argocd-101/session-07.svg)
 
@@ -23,33 +26,61 @@ Repository credentials grant read access to private source files. Store credenti
 
 ## Hands-on lab
 
-Apply an AppProject allowing only your fork and the demo namespace. Move the Application into the project. Demonstrate rejection of a wrong destination using local validation and connect a separate private test repository if available.
+Move the demo Application into a restricted project and try to register a forbidden destination. The private repository connection is optional.
 
 <LabFiles course="argocd" id="07" />
 
-Start from the previous session. See the [root setup](/courses/argocd/setup).
+### Before you start
 
-### Restrict the Application
+- `gitops-web` is recovered after [Session 06](/courses/argocd/beginner/session-06). Use `k3d-gitops-course` and its local Argo CD login.
+- `REPO_URL` is your learner repository's HTTPS URL. The required exercise uses the public repository; no private credential is needed.
+
+### 1. Move the Application into a restricted project
+
+Apply the project template with your own repository URL:
+
 ```bash
 sed "s|REPO_URL_PLACEHOLDER|$REPO_URL|g" sessions/07/project.yaml | kubectl apply -f -
 argocd app set gitops-web --project course
 argocd app get gitops-web
 ```
-Test the restriction without changing the working application. The following is expected to be rejected (or report an InvalidSpecError); if a record was created, delete it non-cascading.
+**Expected:** `gitops-web` is in project `course` and still targets `gitops-demo`.
+
+### 2. Test a forbidden destination
+
+Try registering a separate Application for namespace `forbidden` without changing `gitops-web`:
+
 ```bash
 argocd app create blocked-example --project course --repo "$REPO_URL" --revision main --path labs/argocd/apps/demo --dest-server https://kubernetes.default.svc --dest-namespace forbidden
+```
+
+**Expected:** Creation is rejected or Argo CD reports an `InvalidSpecError`. Only if the test record was created, inspect it and delete it without cascading:
+
+```bash
 argocd app get blocked-example
-# If it exists:
 argocd app delete blocked-example --cascade=false
 ```
-No sync is necessary for the negative test. Do not enable auto-sync on blocked-example.
 
-### Private connection exercise (optional if no private repository)
-Create a separate disposable private GitHub repository in your own account. Add a README. In the local Argo CD UI, open Settings → Repositories → Connect Repo, choose HTTPS, and enter the private repository's URL, your GitHub username and a short-lived fine-grained token with read-only Contents access to that repository. Verify successful connection; never export the credential. Remove the connection and revoke the credential after the lab. The course Application continues to use the public fork and restricted project.
+Do not sync `blocked-example` or enable automation on it.
+
+### Optional: Connect a disposable private repository
+
+1. Create a separate disposable private GitHub repository in your own account and add a README.
+2. In the local Argo CD UI, open **Settings → Repositories → Connect Repo**, choose HTTPS, and enter its URL, your GitHub username, and a short-lived fine-grained token with read-only **Contents** access to only that repository.
+3. Confirm the connection succeeds. Do not export the credential.
+4. Remove the connection in Argo CD and revoke the token in GitHub. The course Application continues to use the public learner repository.
 
 ## Evidence and reflection
 
-Provide a sanitized project manifest, evidence of the allowed application and rejection message. Never submit credentials.
+### Verify your result
+
+- Record the sanitized AppProject rules and confirm `gitops-web` belongs to `course` with its intended destination.
+- Save the rejection or `InvalidSpecError` for the forbidden namespace. Do not sync the test Application.
+- If you tried the private connection, record the successful connection and removal, not the credential.
+
+### Reflect
+
+Why would valid credentials for a private repository not solve a destination denied by the AppProject?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

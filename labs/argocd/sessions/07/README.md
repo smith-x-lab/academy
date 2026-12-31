@@ -2,25 +2,45 @@
 
 **Goal:** Connect a private Git source securely; restrict allowed source and destination; diagnose an invalid project request.
 
-Start from the previous session. See the [root setup](../../README.md).
+## Before you start
 
-## Restrict the Application
+- `gitops-web` is recovered after [Session 06](../06/README.md). Use `k3d-gitops-course` and its local Argo CD login.
+- `REPO_URL` is your learner repository's HTTPS URL. The required exercise uses the public repository; no private credential is needed.
+
+## 1. Move the Application into a restricted project
+
+Apply the project template with your own repository URL:
+
 ```bash
 sed "s|REPO_URL_PLACEHOLDER|$REPO_URL|g" sessions/07/project.yaml | kubectl apply -f -
 argocd app set gitops-web --project course
 argocd app get gitops-web
 ```
-Test the restriction without changing the working application. The following is expected to be rejected (or report an InvalidSpecError); if a record was created, delete it non-cascading.
+**Expected:** `gitops-web` is in project `course` and still targets `gitops-demo`.
+
+## 2. Test a forbidden destination
+
+Try registering a separate Application for namespace `forbidden` without changing `gitops-web`:
+
 ```bash
 argocd app create blocked-example --project course --repo "$REPO_URL" --revision main --path labs/argocd/apps/demo --dest-server https://kubernetes.default.svc --dest-namespace forbidden
+```
+
+**Expected:** Creation is rejected or Argo CD reports an `InvalidSpecError`. Only if the test record was created, inspect it and delete it without cascading:
+
+```bash
 argocd app get blocked-example
-# If it exists:
 argocd app delete blocked-example --cascade=false
 ```
-No sync is necessary for the negative test. Do not enable auto-sync on blocked-example.
 
-## Private connection exercise (optional if no private repository)
-Create a separate disposable private GitHub repository in your own account. Add a README. In the local Argo CD UI, open Settings → Repositories → Connect Repo, choose HTTPS, and enter the private repository's URL, your GitHub username and a short-lived fine-grained token with read-only Contents access to that repository. Verify successful connection; never export the credential. Remove the connection and revoke the credential after the lab. The course Application continues to use the public fork and restricted project.
+Do not sync `blocked-example` or enable automation on it.
+
+## Optional: Connect a disposable private repository
+
+1. Create a separate disposable private GitHub repository in your own account and add a README.
+2. In the local Argo CD UI, open **Settings → Repositories → Connect Repo**, choose HTTPS, and enter its URL, your GitHub username, and a short-lived fine-grained token with read-only **Contents** access to only that repository.
+3. Confirm the connection succeeds. Do not export the credential.
+4. Remove the connection in Argo CD and revoke the token in GitHub. The course Application continues to use the public learner repository.
 
 ## Checkpoint
 Provide a sanitized project manifest, evidence of the allowed application and rejection message. Never submit credentials.

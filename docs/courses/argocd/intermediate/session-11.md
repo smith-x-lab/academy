@@ -1,6 +1,6 @@
 ---
 title: "Advanced sync strategies"
-description: "Configure bounded retries, automated reconciliation and approval-based pruning."
+description: "Configure automated synchronization with a bounded retry policy."
 prev: {"text":"10. Diffing and resource ownership","link":"/courses/argocd/intermediate/session-10"}
 next: {"text":"12. Hooks, waves and health checks","link":"/courses/argocd/intermediate/session-12"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"12. Hooks, waves and health checks","link":"/courses/argocd/inter
 
 ## Learning objectives
 
-Configure bounded retries, automated reconciliation and approval-based pruning.
+- Configure automated synchronization with a bounded retry policy.
+- Show that a protected ConfigMap remains after removal from Git while approval is pending.
+- Approve the intended deletion and verify only the lab ConfigMap is pruned.
 
 ## Concepts
 
-Automation has independent controls for applying Git changes, repairing live drift and deleting removed resources. Retries should have a bounded backoff. Protect critical resources from automatic deletion and avoid replacing stateful objects without an explicit plan. ApplyOutOfSyncOnly can reduce unnecessary writes but selective sync skips hooks; do not enable it for the following hook lab. Keep allowEmpty disabled as protection against an empty rendered source.
+- **Bound retries.** Configure a retry limit and backoff rather than retrying indefinitely.
+- **Guard deletion.** Auto-sync, self-heal, and pruning have different effects. Require approval for protected objects, keep `allowEmpty` off, and review any plan involving durable state.
+- **Keep hooks runnable.** `ApplyOutOfSyncOnly` can reduce writes; selective sync skips hooks. Do not enable it for the next exercise.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Add a harmless ConfigMap with prune confirmation, remove it from the overlay and
 
 <LabFiles course="argocd" id="11" />
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+### Before you start
+
+- Session 10's test configuration has been removed from the dev Application.
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+
+### 1. Enable the sync policy and deploy a protected ConfigMap
 
 ```bash
 kubectl patch application gitops-web-dev -n argocd --type merge --patch-file sessions/11/policy-patch.yaml
@@ -39,20 +48,42 @@ argocd app get gitops-web-dev --refresh
 argocd app wait gitops-web-dev --health --sync --timeout 300
 kubectl get cm protected-demo -n mid-dev
 ```
-Remove the resource entry in kustomization.yaml and delete protected-demo.yaml. Commit and push; refresh. Observe that the ConfigMap still exists and the operation needs approval. Approve only the deliberate lab deletion:
+**Expected:** `protected-demo` is present in `mid-dev`.
+
+### 2. Request pruning and approve only the lab deletion
+
+Remove the resource entry in `kustomization.yaml` and delete `protected-demo.yaml`. Commit, push, and refresh before checking the live ConfigMap:
 ```bash
 git add -A intermediate/overlays/dev
 git commit -m "lab: request protected configmap removal"
 git push origin main
 argocd app get gitops-web-dev --refresh
 kubectl get configmap protected-demo -n mid-dev
+```
+
+**Expected:** The ConfigMap still exists and the deletion needs approval. Confirm both before approving only this lab deletion:
+
+```bash
 kubectl annotate application gitops-web-dev -n argocd "argocd.argoproj.io/deletion-approved=$(date -u +%Y-%m-%dT%H:%M:%SZ)" --overwrite
 ```
-If auto-sync is not pending, explicitly sync with prune after reviewing diff. Wait and verify the ConfigMap is absent. Remove the approval annotation. Disable auto-sync for the next hook exercise with `argocd app set gitops-web-dev --sync-policy none`.
+If auto-sync is not pending, explicitly sync with prune after reviewing the diff.
+
+**Expected:** The ConfigMap is absent after the approved prune.
+
+### 3. Clear the approval and restore manual sync
+
+Remove the approval annotation. Disable auto-sync for the next hook exercise with `argocd app set gitops-web-dev --sync-policy none`.
 
 ## Evidence and reflection
 
-Submit the sync-policy YAML, proof the ConfigMap remains pending approval and proof it was removed after approval.
+### Verify your result
+
+- Record the sync policy and retry limits.
+- Confirm the ConfigMap exists before approval and is absent after approval. Remove the approval annotation and disable automation for the next lab.
+
+### Reflect
+
+What prevented a deletion committed to Git from immediately deleting the live ConfigMap?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

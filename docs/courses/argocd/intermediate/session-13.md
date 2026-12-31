@@ -1,6 +1,6 @@
 ---
 title: "Sources and manifest rendering"
-description: "Render Kustomize and Helm inputs; explain OCI and multi-source ownership; verify least-privilege access to a private Git source."
+description: "Compare rendered manifests from the three environment overlays."
 prev: {"text":"12. Hooks, waves and health checks","link":"/courses/argocd/intermediate/session-12"}
 next: {"text":"14. ApplicationSets and app-of-apps","link":"/courses/argocd/intermediate/session-14"}
 ---
@@ -11,19 +11,28 @@ next: {"text":"14. ApplicationSets and app-of-apps","link":"/courses/argocd/inte
 
 ## Learning objectives
 
-Render Kustomize and Helm inputs; explain OCI and multi-source ownership; verify least-privilege access to a private Git source.
+- Compare rendered manifests from the three environment overlays.
+- Deploy a multi-source Application and identify the resources each source supplies.
+- Explain why private Git access should use a repository-scoped read-only credential.
 
 ## Concepts
 
-Argo CD can render plain YAML, Kustomize, Helm and other supported source types. Helm rendering does not imply a Helm release record. Multiple sources are rendered independently and combined; collisions on resource identity can override one source, so prefer distinct responsibilities rather than accidental ordering. Keep repository credentials read-only and use HTTPS trust or verified SSH host keys. Credential templates are useful for controlled URL prefixes, not arbitrary sources.
+- **Rendering is not installation.** Kustomize applies overlays. Argo CD can render Helm charts from supported sources, including OCI, without creating a Helm release record.
+- **Avoid source collisions.** Sources render separately and combine. Give them distinct responsibilities so they do not produce the same resource identity.
+- **Separate trust from access.** Verify HTTPS or SSH host identity and scope any credential or template to the intended repositories.
 
 ## Hands-on lab
 
-Render environment overlays, optionally render the Helm chart, and deploy a multi-source Application. Test anonymous denial on a disposable private repository, authenticate with a scoped read-only token, deploy the fixture and clean up.
+Compare overlays and deploy a multi-source Application. If Helm is available, render the chart. If you have a disposable private repository and scoped token, test anonymous denial, connect, deploy the fixture, and remove access.
 
 <LabFiles course="argocd" id="13" />
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+### Before you start
+
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+- Keep `REPO_URL` set to your learner repository and the Session 09 port-forward running. Helm is optional.
+
+### 1. Render the overlays and sync the multi-source Application
 
 ```bash
 for env in dev stage prod; do
@@ -37,9 +46,9 @@ argocd app wait mid-shared --health --sync --timeout 300
 argocd app get mid-shared
 kubectl get cm -n mid-dev
 ```
-The multi-source app owns course-notice and course-metadata; neither belongs to gitops-web-dev. Helm chart is an illustrative separate renderer, not deployed. Look up repo credential templates, OCI sources and verified SSH known hosts in the official declarative setup documentation. Compare their trust and authentication needs.
+**Expected:** The multi-source app owns `course-notice` and `course-metadata`; neither belongs to `gitops-web-dev`. The Helm chart is rendered only, not deployed. Look up repo credential templates, OCI sources and verified SSH known hosts in the official declarative setup documentation. Compare their trust and authentication needs.
 
-### Authenticate to a disposable private source
+### 2. Optional: Authenticate to a disposable private source
 
 Use only `k3d-gitops-mid` and its Session 09 Argo CD port-forward. Create a **new private SHA-1** GitHub repository (initialize it with a README on `main`), not a private copy of your course repository. Use your normal Git credentials to seed it, not the read-only credential Argo CD will use. If you cannot create a private repo or token, ask the instructor for a separate private fixture repo and a short-lived, scoped read-only credential. If no resource is available, record this checkpoint as not run.
 
@@ -95,7 +104,11 @@ kubectl --context k3d-gitops-mid -n mid-dev get configmap mid-private-lesson \
   -o jsonpath='{.data.checkpoint}{"\n"}'
 ```
 
-Expected: `private-source-ok`. Save only the anonymous-denial result (redact the repo URL if necessary), app sync status and fixture marker. Then clean up even if deployment failed: delete the Application if created, remove the project-scoped repository connection in **Settings → Repositories**, revoke the token in GitHub (or confirm revocation with the instructor), and remove the project.
+**Expected:** `private-source-ok`. Save only the anonymous-denial result (redact the repo URL if necessary), app sync status and fixture marker.
+
+### 3. Clean up if you ran the private-source exercise
+
+If you attempted the private-source exercise, clean up even if deployment failed: delete the Application if created, remove the project-scoped repository connection in **Settings → Repositories**, revoke the token in GitHub (or confirm revocation with the instructor), and remove the project.
 
 ```bash
 argocd app delete mid-private-lesson --cascade --yes  # if created
@@ -103,11 +116,18 @@ kubectl --context k3d-gitops-mid -n mid-dev delete configmap mid-private-lesson 
 kubectl --context k3d-gitops-mid -n argocd delete appproject mid-private-lesson --ignore-not-found
 ```
 
-Delete your disposable GitHub repository after revocation; do not delete the instructor's. If you cloned the fixture, verify `SEED_DIR` is the temporary path printed by `printf '%s\n' "$SEED_DIR"`, then remove it with `rm -r -- "$SEED_DIR"`. Keep the course fork, `course-mid`, `gitops-web-dev`, and `mid-shared` unchanged.
+Delete your disposable GitHub repository after revocation; do not delete the instructor's. If you cloned the fixture, verify `SEED_DIR` is the temporary path printed by `printf '%s\n' "$SEED_DIR"`, then remove it with `rm -r -- "$SEED_DIR"`. Keep the learner repository, `course-mid`, `gitops-web-dev`, and `mid-shared` unchanged.
 
 ## Evidence and reflection
 
-Provide rendered environment differences and explain collision risk using the multi-source tree. Provide sanitized proof of anonymous denial, authenticated deployment and credential cleanup, or explain why the private-source checkpoint was not run.
+### Verify your result
+
+- Compare the rendered environment differences and identify which source supplies each resource in the multi-source tree.
+- If you ran the private-source exercise, record sanitized evidence of anonymous denial, deployment, and credential cleanup. Otherwise, record why you skipped it.
+
+### Reflect
+
+What could happen if two sources render the same resource name, namespace, group, and kind?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

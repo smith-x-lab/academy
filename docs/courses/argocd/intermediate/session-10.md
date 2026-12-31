@@ -1,6 +1,6 @@
 ---
 title: "Diffing and resource ownership"
-description: "Separate expected controller-managed fields from real drift; examine resource tracking and orphan warnings."
+description: "Configure a replica-field exception and verify its effect during sync."
 prev: {"text":"09. Reconciliation architecture","link":"/courses/argocd/intermediate/session-09"}
 next: {"text":"11. Advanced sync strategies","link":"/courses/argocd/intermediate/session-11"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"11. Advanced sync strategies","link":"/courses/argocd/intermediat
 
 ## Learning objectives
 
-Separate expected controller-managed fields from real drift; examine resource tracking and orphan warnings.
+- Configure a replica-field exception and verify its effect during sync.
+- Identify the owning Application from a resource's tracking metadata.
+- Distinguish an orphan warning from deletion and restore Git ownership of replicas.
 
 ## Concepts
 
-A Deployment may be legitimately modified by an autoscaler, while Git continues to declare a replica count. Treat such ownership decisions narrowly: ignore the exact field on the exact workload, and preserve the field on sync when appropriate. Server-side diff uses the API server to simulate applying existing resources; it differs from server-side apply during an actual sync. Tracking identifies the owning Application, and orphan warnings report unmanaged resources rather than deleting them.
+- **Scope field ownership.** An autoscaler can legitimately change replicas. Ignore only the relevant field on the relevant workload; explicitly preserve it on sync when needed.
+- **Distinguish diff from apply.** Server-side diff simulates an apply through the API server; it does not deploy anything.
+- **Identify ownership.** Tracking identifies the owning Application. Orphan warnings report unmanaged resources without deleting them.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Simulate an external scaling controller by hand, ignore only replicas, test pres
 
 <LabFiles course="argocd" id="10" />
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+### Before you start
+
+- The dev Application from Session 09 is synced and healthy.
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+
+### 1. Introduce drift and inspect resource ownership
 
 ```bash
 kubectl scale deployment/gitops-web -n mid-dev --replicas=2
@@ -39,13 +48,15 @@ kubectl create configmap stray -n mid-dev --from-literal=demo=unmanaged
 argocd app get gitops-web-dev --refresh
 argocd app resources gitops-web-dev --orphaned
 ```
-A diff exit 1 means differences. Waiting may be required for status updates. The manually scaled count should stay 2 while ignored. Try server-side diff for this app:
+**Expected:** A diff exit 1 means differences. The manually scaled count should stay at 2 while ignored. The `stray` ConfigMap remains present as an orphan; status updates may take time.
+
+### 2. Compare using server-side diff
 ```bash
 kubectl annotate application gitops-web-dev -n argocd argocd.argoproj.io/compare-options=ServerSideDiff=true --overwrite
 argocd app get gitops-web-dev --hard-refresh
 argocd app diff gitops-web-dev
 ```
-Restore standard ownership and remove test config:
+### 3. Restore standard ownership and remove the test ConfigMap
 ```bash
 kubectl annotate application gitops-web-dev -n argocd argocd.argoproj.io/compare-options-
 kubectl patch application gitops-web-dev -n argocd --type merge -p '{"spec":{"ignoreDifferences":null,"syncPolicy":null}}'
@@ -56,7 +67,15 @@ argocd app wait gitops-web-dev --health --sync --timeout 300
 
 ## Evidence and reflection
 
-Provide before/after diff, tracking ID and evidence that orphan monitoring does not delete the test resource.
+### Verify your result
+
+- Compare the diff before and after the exception. Observe the live count stay at two through sync while the exception applies.
+- Record the tracking ID and confirm the orphan warning did not delete the test resource.
+- Verify the temporary exception is gone and Git controls the replica count again.
+
+### Reflect
+
+Why is ignoring one field on one Deployment safer than ignoring Deployment differences across the cluster?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

@@ -2,14 +2,22 @@
 
 **Goal:** Rehearse a safe installation change and adopt an existing workload without prune.
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+## Before you start
+
+- Use your learner repository and the dedicated senior cluster with the pinned Argo CD installation.
+- Have `REPO_URL` set to your learner repository for the adoption templates. An actual upgrade is a separate advanced exercise.
+
+## 1. Dry-run the pinned installation
 
 ```bash
 bash senior/scripts/check-context.sh
 kubectl apply --server-side --force-conflicts --dry-run=server -n argocd -f "https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.12/manifests/install.yaml"
 ```
-This rehearses admission of the current pinned manifest, not a newer release or a true upgrade. Read version-specific upgrade guides and complete upgrade-checklist.md.
-Adopt an existing app:
+**Expected:** The API validates the currently pinned manifests without applying changes. This is not a newer release or a true upgrade.
+
+Read version-specific upgrade guides and complete upgrade-checklist.md.
+
+## 2. Adopt an existing workload without prune
 ```bash
 kubectl create namespace platform-adopt
 kubectl apply -k senior/tenants/adoption
@@ -23,7 +31,9 @@ argocd app sync adoption-web
 argocd app wait adoption-web --health --sync --timeout 300
 kubectl get deployment gitops-web -n platform-adopt -o yaml
 ```
-Inspect tracking annotation and document ownership. Prune was not enabled. Keep this app for recovery or delete non-cascading plus its separate namespace before backup, documenting choice.
+**Expected:** `adoption-web` is Synced and Healthy, and the Deployment shows Argo CD tracking. Prune was not enabled.
+
+Inspect the tracking annotation and document ownership. Keep this app for recovery or delete non-cascading plus its separate namespace before backup, documenting the choice.
 
 ## Advanced option: supported version transition
 

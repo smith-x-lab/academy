@@ -55,9 +55,11 @@ for(const c of published){
   }).join('\n').trim()
   const links=[...(c.references||[]),...(level.source?[{text:'Reference guide',url:level.source}]:[])].map(x=>`- [${x.text}](${x.url})`).join('\n')
   const attrs=`course="${c.id}" id="${l.id}"`
+  const objectives=Array.isArray(l.objectives)?l.objectives.map(text=>`- ${text}`).join('\n'):l.objectives
+  const description=Array.isArray(l.objectives)?l.objectives[0]:l.objectives
   await put(join(courseDir,l.level,`session-${l.id}.md`),`---
 title: ${JSON.stringify(l.title)}
-description: ${JSON.stringify(l.objectives)}
+description: ${JSON.stringify(description)}
 prev: ${JSON.stringify(prev?{text:`${prev.id}. ${prev.title}`,link:lessonRoute(c,prev)}:{text:'Course setup',link:courseRoute(c)+'setup'})}
 next: ${next?JSON.stringify({text:`${next.id}. ${next.title}`,link:lessonRoute(c,next)}):'false'}
 ---
@@ -68,7 +70,7 @@ next: ${next?JSON.stringify({text:`${next.id}. ${next.title}`,link:lessonRoute(c
 
 ## Learning objectives
 
-${l.objectives}
+${objectives}
 
 ## Concepts
 

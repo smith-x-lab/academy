@@ -2,7 +2,12 @@
 
 **Goal:** Extend one tenant with a bounded ApplicationSet while protecting other tenants.
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+## Before you start
+
+- Use the dedicated senior cluster with both tenant projects and your local Argo CD CLI connection.
+- Set `REPO_URL` to your learner repository; the preview ApplicationSet reads its overlay from that repository.
+
+## 1. Create the preview ApplicationSet
 
 ```bash
 bash senior/scripts/check-context.sh
@@ -11,13 +16,19 @@ kubectl patch appproject team-a -n argocd --type merge --patch-file sessions/26/
 sed "s|REPO_URL_PLACEHOLDER|$REPO_URL|g" sessions/26/preview-appset.yaml | kubectl apply -f -
 kubectl get applicationsets,applications -n argocd
 ```
-Wait for team-a-preview Application, then:
+**Expected:** The ApplicationSet generates `team-a-preview`. Wait for the Application before continuing.
+
+## 2. Sync preview and test the forbidden destination
 ```bash
 argocd app sync team-a-preview
 argocd app wait team-a-preview --health --sync --timeout 300
 argocd app create forbidden-tenant --project team-a --repo "$REPO_URL" --revision main --path labs/argocd/senior/tenants/team-b --dest-server https://kubernetes.default.svc --dest-namespace platform-b
 ```
-Expected refusal or InvalidSpecError. Never sync forbidden-tenant; delete non-cascading if it exists. Review preview AppSet's fixed project and strict template. The set preserves workloads on deletion; discuss create-update policy and required controller override before choosing it for a real fleet. Compare separate repo, cluster and identity per team; the same fork is a teaching simplification.
+**Expected:** Preview becomes Synced and Healthy. The cross-tenant destination is refused or shows an `InvalidSpecError`. Never sync `forbidden-tenant`; delete it non-cascading if it exists.
+
+## 3. Review the isolation trade-offs
+
+Review the preview ApplicationSet's fixed project and strict template. The set preserves workloads on deletion; discuss create-update policy and the required controller override before choosing it for a real fleet. Compare separate repo, cluster and identity per team; the shared learner repository is a teaching simplification.
 
 ## Checkpoint
 Submit generator output, project scope, negative case and isolation trade-off.

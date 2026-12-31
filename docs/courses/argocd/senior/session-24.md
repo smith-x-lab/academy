@@ -1,6 +1,6 @@
 ---
 title: "Security and trust model"
-description: "Separate Argo CD caller authorization, project restrictions and Kubernetes permissions."
+description: "Test allow and deny decisions for a candidate Argo CD role."
 prev: {"text":"23. Scaling and performance","link":"/courses/argocd/senior/session-23"}
 next: {"text":"25. Secrets and software supply chain","link":"/courses/argocd/senior/session-25"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"25. Secrets and software supply chain","link":"/courses/argocd/se
 
 ## Learning objectives
 
-Separate Argo CD caller authorization, project restrictions and Kubernetes permissions.
+- Test allow and deny decisions for a candidate Argo CD role.
+- Verify Kubernetes permissions for a scoped service account.
+- Design a tenant identity map that separates callers, projects, and destination credentials.
 
 ## Concepts
 
-Write access to a tracked, automatically deployed branch is powerful; treat review and branch protection as deployment controls. Limit actor permissions and identity lifetimes, and minimize ability to reach destination clusters. AppProjects are not enough on their own: validate Kubernetes RBAC and, where supported and configured, sync impersonation. Repo-server renders untrusted input, so restrict network egress and plugin capabilities. Test negative cases without modifying production authentication.
+- **Treat Git access as deployment access.** Protect tracked branches and minimize credential permissions and lifetimes.
+- **Check separate trust boundaries.** Argo CD RBAC governs callers, AppProjects govern allowed scope, and Kubernetes RBAC governs cluster actions.
+- **Constrain the renderer.** Repo-server can process untrusted input, so review egress and plugin capabilities. The lab designs live sync impersonation but does not enable it.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Test offline Argo CD RBAC and a scoped Kubernetes service account using imperson
 
 <LabFiles course="argocd" id="24" />
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+### Before you start
+
+- Use your learner repository and the dedicated senior cluster with both tenant namespaces in place.
+- This exercise tests a candidate role and service account, not live Argo CD sync impersonation. Do not wire the role or account into Argo CD or disable admin.
+
+### 1. Test the Argo CD and Kubernetes authorization boundaries
 
 ```bash
 bash senior/scripts/check-context.sh
@@ -35,11 +44,22 @@ kubectl auth can-i create deployments -n platform-a --as=system:serviceaccount:p
 kubectl auth can-i create deployments -n platform-b --as=system:serviceaccount:platform-a:team-a-deployer
 kubectl auth can-i get secrets -n platform-a --as=system:serviceaccount:platform-a:team-a-deployer
 ```
-Expected allow/deny for first two policy checks and yes/no/no for Kubernetes checks. Negative results may exit nonzero, which is expected. This tests a candidate role and service account, not live Argo CD sync impersonation. Do not wire it to Argo CD or disable admin. Design a production identity map: SSO group, team project, deployment service account, repository access, expiration, cluster registration and TLS trust. Document impact of a compromised Git or API credential.
+**Expected:** The two policy checks return allow, then deny; the Kubernetes checks return yes, no, no. Negative results may exit nonzero and are expected.
+
+### 2. Design a production identity map
+
+For this design-only phase, map the SSO group, team project, deployment service account, repository access, expiration, cluster registration and TLS trust. Document the impact of a compromised Git or API credential.
 
 ## Evidence and reflection
 
-Submit an allow/deny matrix and threat model with credentials, actors and mitigations.
+### Verify your result
+
+- Record allow and deny results separately for the offline Argo CD role and the Kubernetes service account.
+- Sketch the SSO group, project, repo access, destination identity, and protections. Mark production wiring as design-only.
+
+### Reflect
+
+If a caller passes Argo CD RBAC, what still limits the changes it can make in Kubernetes?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

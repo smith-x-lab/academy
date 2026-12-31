@@ -1,6 +1,6 @@
 ---
 title: "Upgrades and migrations"
-description: "Rehearse a safe installation change and adopt an existing workload without prune."
+description: "Dry-run the pinned install manifest and identify what the result does not prove."
 prev: {"text":"28. Observability, SLOs and cost","link":"/courses/argocd/senior/session-28"}
 next: {"text":"30. Disaster recovery and incident response","link":"/courses/argocd/senior/session-30"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"30. Disaster recovery and incident response","link":"/courses/arg
 
 ## Learning objectives
 
-Rehearse a safe installation change and adopt an existing workload without prune.
+- Dry-run the pinned install manifest and identify what the result does not prove.
+- Adopt an existing workload without prune and verify ownership and readiness.
+- Define validation and recovery gates for a supported version transition.
 
 ## Concepts
 
-Treat deployment control-plane upgrades as high-impact changes. Read every intervening upgrade guide; compare signed releases and maintain customizations declaratively. A dry-run detects some admission issues but is not a real upgrade. Adoption should start with observation and review, not immediate pruning. A successful migration is measured by ownership, correct reconciliation and preserved services.
+- **Dry-run is not an upgrade.** It checks some admission behavior but does not validate a running version transition.
+- **Adopt before pruning.** Inspect the existing workload and diff, then confirm tracking, reconciliation, and readiness.
+- **Verify upgrade hops.** Read intervening guides and verify releases. A live transition requires a separate disposable environment, an approved target, and a recovery plan.
 
 ## Hands-on lab
 
@@ -23,14 +27,22 @@ Dry-run the current pinned manifest and adopt an unmanaged workload without prun
 
 <LabFiles course="argocd" id="29" />
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+### Before you start
+
+- Use your learner repository and the dedicated senior cluster with the pinned Argo CD installation.
+- Have `REPO_URL` set to your learner repository for the adoption templates. An actual upgrade is a separate advanced exercise.
+
+### 1. Dry-run the pinned installation
 
 ```bash
 bash senior/scripts/check-context.sh
 kubectl apply --server-side --force-conflicts --dry-run=server -n argocd -f "https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.12/manifests/install.yaml"
 ```
-This rehearses admission of the current pinned manifest, not a newer release or a true upgrade. Read version-specific upgrade guides and complete upgrade-checklist.md.
-Adopt an existing app:
+**Expected:** The API validates the currently pinned manifests without applying changes. This is not a newer release or a true upgrade.
+
+Read version-specific upgrade guides and complete upgrade-checklist.md.
+
+### 2. Adopt an existing workload without prune
 ```bash
 kubectl create namespace platform-adopt
 kubectl apply -k senior/tenants/adoption
@@ -44,7 +56,9 @@ argocd app sync adoption-web
 argocd app wait adoption-web --health --sync --timeout 300
 kubectl get deployment gitops-web -n platform-adopt -o yaml
 ```
-Inspect tracking annotation and document ownership. Prune was not enabled. Keep this app for recovery or delete non-cascading plus its separate namespace before backup, documenting choice.
+**Expected:** `adoption-web` is Synced and Healthy, and the Deployment shows Argo CD tracking. Prune was not enabled.
+
+Inspect the tracking annotation and document ownership. Keep this app for recovery or delete non-cascading plus its separate namespace before backup, documenting the choice.
 
 ### Advanced option: supported version transition
 
@@ -57,7 +71,14 @@ Use a separate disposable cluster and kubeconfig with a healthy baseline Applica
 
 ## Evidence and reflection
 
-Submit the dry-run output, tracking evidence, adoption diff and upgrade/rollback checklist. If you ran the advanced option, show before/after running versions and delivery evidence separately.
+### Verify your result
+
+- Record the dry-run output, adoption diff, tracking metadata, and workload readiness with prune off.
+- Provide your upgrade and recovery gates. If you ran the advanced exercise, record running versions and delivery results separately.
+
+### Reflect
+
+Which risk becomes visible only after a real version transition, not during admission dry-run?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

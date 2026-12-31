@@ -1,6 +1,6 @@
 ---
 title: "Observability, performance and maintenance"
-description: "Inspect component logs and metrics; formulate a safe upgrade and backup plan."
+description: "Inspect Argo CD metrics and diagnose a bad source path from comparison evidence."
 prev: {"text":"18. CI/CD integration","link":"/courses/argocd/intermediate/session-18"}
 next: {"text":"20. Final project: multi-environment GitOps platform","link":"/courses/argocd/intermediate/session-20"}
 ---
@@ -11,19 +11,28 @@ next: {"text":"20. Final project: multi-environment GitOps platform","link":"/co
 
 ## Learning objectives
 
-Inspect component logs and metrics; formulate a safe upgrade and backup plan.
+- Inspect Argo CD metrics and diagnose a bad source path from comparison evidence.
+- Restore the development Application to a healthy, synced state.
+- Outline a staged upgrade and recovery plan that protects lab exports.
 
 ## Concepts
 
-Start from the failing stage: Git fetching and rendering, comparison, sync or workload health. Review queue pressure, reconciliation latency, repository-server saturation and cluster-cache footprint before increasing concurrency. Metrics and notifications help identify systematic problems. Upgrades need release notes, tested backups, protected secret handling, a matching CLI and a staged validation plan. A backup can contain sensitive credentials; never upload it as learning evidence.
+- **Locate the failing stage.** Fetch and render, comparison, sync, and workload health have different evidence.
+- **Measure before tuning.** Check queue pressure, reconcile latency, repo-server load, and cluster-cache footprint before changing concurrency.
+- **Plan maintenance safely.** Review release notes, use a matching CLI, protect and test backups, and define staged validation. An export can contain credentials.
 
 ## Hands-on lab
 
-Inspect metrics and logs, diagnose an invalid path or render failure, create a private backup and prepare an upgrade runbook.
+Inspect metrics and logs, diagnose an invalid path, and prepare an upgrade runbook. Optionally practice a private export on the disposable cluster.
 
 <LabFiles course="argocd" id="19" />
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+### Before you start
+
+- `gitops-web-dev` uses manual sync, and the Session 09 Argo CD connection is available.
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+
+### 1. Inspect logs and sample metrics
 
 ```bash
 kubectl logs -n argocd deploy/argocd-repo-server --tail=40
@@ -35,6 +44,8 @@ In a separate terminal: `kubectl port-forward -n argocd svc/argocd-metrics 8082:
 ```bash
 curl -fsS localhost:8082/metrics | grep '^argocd_app_info' | head
 ```
+### 2. Diagnose a bad path and restore the dev Application
+
 On the manually managed dev app introduce a bad path, inspect the rejection or comparison condition, restore the correct path, hard refresh and wait for health/sync:
 ```bash
 argocd app set gitops-web-dev --path labs/argocd/intermediate/overlays/missing
@@ -43,6 +54,10 @@ argocd app set gitops-web-dev --path labs/argocd/intermediate/overlays/dev
 argocd app get gitops-web-dev --hard-refresh
 argocd app wait gitops-web-dev --health --sync --timeout 300
 ```
+**Expected:** The bad path is rejected or reported as a comparison condition; after restoring the correct path, dev returns to synced and healthy.
+
+### 3. Plan maintenance and optionally practice a backup
+
 Optional backup on disposable cluster only; keep outside repo, private permissions:
 ```bash
 umask 077
@@ -56,7 +71,14 @@ Read the current upgrade guide for your chosen target; do not actually upgrade w
 
 ## Evidence and reflection
 
-Submit non-sensitive metrics observations, log excerpts, a recovery explanation and a runbook; do not submit the backup.
+### Verify your result
+
+- Save non-sensitive metrics and log or condition evidence of the bad path. Confirm the corrected Application is `Synced` and `Healthy`.
+- Provide an upgrade and recovery runbook. If you practiced the private export, record that it was non-empty without sharing the backup.
+
+### Reflect
+
+Why would increasing render concurrency not fix an incorrect source path?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

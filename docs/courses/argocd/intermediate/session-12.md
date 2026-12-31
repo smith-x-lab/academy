@@ -1,6 +1,6 @@
 ---
 title: "Hooks, waves and health checks"
-description: "Order deployments using hook phases and waves; test a health-check function without applying a CRD."
+description: "Run a prerequisite gate and an HTTP check in the appropriate hook phases."
 prev: {"text":"11. Advanced sync strategies","link":"/courses/argocd/intermediate/session-11"}
 next: {"text":"13. Sources and manifest rendering","link":"/courses/argocd/intermediate/session-13"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"13. Sources and manifest rendering","link":"/courses/argocd/inter
 
 ## Learning objectives
 
-Order deployments using hook phases and waves; test a health-check function without applying a CRD.
+- Run a prerequisite gate and an HTTP check in the appropriate hook phases.
+- Use waves to order resources within a sync phase.
+- Evaluate a custom health function offline when the CLI supports it.
 
 ## Concepts
 
-Hooks run around the normal sync. PreSync can verify prerequisites; PostSync can test a healthy deployment. A failed gate should halt the intended rollout or mark its operation unsuccessful. Waves order resources within a phase; they do not override the order of phases. Declare cleanup rules for recurring Jobs. Argo CD uses built-in health checks for common resources and Lua for additional kinds; distinguish successful sync from healthy runtime.
+- **Phases precede waves.** PreSync checks prerequisites and PostSync tests a healthy deployment. Waves order resources within a phase.
+- **Inspect hook results.** A failed hook can halt or fail the operation. Set cleanup rules for Jobs that run repeatedly.
+- **Check runtime health separately.** Argo CD uses built-in health checks and can use Lua for additional kinds. The offline fixture does not install a CRD.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Add a preflight Job, a wave for website content and a PostSync HTTP check. Test 
 
 <LabFiles course="argocd" id="12" />
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+### Before you start
+
+- Auto-sync is disabled for the dev Application after Session 11.
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+
+### 1. Add rollout hooks and sync the dev overlay
 
 Copy preflight.yaml, verify.yaml and wave-patch.yaml from sessions/12 to intermediate/overlays/dev. Add both Job files to the resources list and wave-patch.yaml to patches (use the same path syntax as release.yaml).
 ```bash
@@ -36,16 +45,31 @@ argocd app sync gitops-web-dev
 argocd app wait gitops-web-dev --health --sync --timeout 300
 argocd app history gitops-web-dev
 ```
-In another terminal watch `kubectl get jobs -n mid-dev -w`; successful Jobs are intentionally cleaned up. Sync again to demonstrate repeatability.
+In another terminal, start `kubectl get jobs -n mid-dev -w`, then repeat the sync.
+
+**Expected:** The hooks run again and successful Jobs are intentionally cleaned up.
+
+### 2. Compare health results offline
 Test the Lua check against a fixture offline (do not install the example custom resource):
 ```bash
 argocd admin settings resource-overrides health sessions/12/health-fixture.yaml --argocd-cm-path sessions/12/health-cm.yaml
 ```
-Change the local fixture's ready value to false to compare output, then restore it. No cluster-wide custom health config is needed. Remove the two Job files and wave patch entries from the dev overlay, commit/push and sync before later lessons.
+Change the local fixture's ready value to false to compare output, then restore it. No cluster-wide custom health config is needed.
+
+### 3. Remove the lab hooks before proceeding
+
+Remove the two Job files and wave patch entries from the dev overlay, commit/push and sync before later lessons.
 
 ## Evidence and reflection
 
-Submit hook history, wave annotations and the custom health test result or reason for unavailable CLI.
+### Verify your result
+
+- Record the hook operation results and the wave annotation for the website content.
+- Record the offline health-check output or explain why that CLI command was unavailable.
+
+### Reflect
+
+Why can't a low wave number make a PostSync Job run before a PreSync Job?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

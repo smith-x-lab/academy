@@ -1,6 +1,6 @@
 ---
 title: "Secrets and software supply chain"
-description: "Design provenance gates and demonstrate scoped image admission."
+description: "Compare admission results for a tag and a digest-form reference in scoped dry-run requests."
 prev: {"text":"24. Security and trust model","link":"/courses/argocd/senior/session-24"}
 next: {"text":"26. Multi-tenancy and onboarding","link":"/courses/argocd/senior/session-26"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"26. Multi-tenancy and onboarding","link":"/courses/argocd/senior/
 
 ## Learning objectives
 
-Design provenance gates and demonstrate scoped image admission.
+- Compare admission results for a tag and a digest-form reference in scoped dry-run requests.
+- Distinguish immutable content identifiers from proof of origin.
+- Design controls for signed source, trusted images, and destination-side secret rotation.
 
 ## Concepts
 
-Trust must span the distributed CLI, Git revision, rendered configuration and workload image. Immutable digests identify content but do not certify origin. Signature and attestation verification need trusted identities and separate policy enforcement. Prefer destination-side secret resolution and short-lived scoped credentials; render-time plaintext may enter caches and logs. Admission applies to requests regardless of delivery tool.
+- **A digest identifies content.** It does not certify the publisher or prove a signature was checked.
+- **Admission applies regardless of delivery tool.** The lab policy checks digest syntax in a dedicated namespace using dry-run requests; it does not verify the image.
+- **Build the trust chain.** Verify trusted release and signing identities, and favor destination-side secret resolution and short-lived credentials over render-time plaintext.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Run a scoped digest syntax policy against dry-run Pod requests; design signed-so
 
 <LabFiles course="argocd" id="25" />
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+### Before you start
+
+- Use your learner repository and the dedicated senior cluster. The admission drill requires support for ValidatingAdmissionPolicy.
+- The requests are server-side dry runs. No container starts and the test digest is fictional.
+
+### 1. Install the policy in the test namespace
 
 ```bash
 bash senior/scripts/check-context.sh
@@ -32,22 +41,35 @@ kubectl label namespace policy-test course.example.org/digest-policy=enabled
 kubectl apply -f sessions/25/image-policy.yaml
 kubectl get validatingadmissionpolicy course-digest-only
 ```
-Wait for policy evaluation to become active; if unsupported, record Kubernetes version and use a dry-run design review instead. The following are dry-run API requests only; no image is actually started:
+**Expected:** The policy is listed. Wait for evaluation to become active; if unsupported, record the Kubernetes version and use a dry-run design review instead.
+
+### 2. Test rejection and acceptance
+
+The following are dry-run API requests only; no image is actually started:
 ```bash
 kubectl run tag-test -n policy-test --image=nginx:1.28-alpine --restart=Never --dry-run=server -o yaml
 kubectl run digest-test -n policy-test --image="nginx@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" --restart=Never --dry-run=server -o yaml
 ```
-Expected tag rejection and syntactically valid digest acceptance; the digest is fictional and not a verified image. Policy covers regular containers in this labeled namespace only. Clean up:
+**Expected:** The tag is rejected and the syntactically valid digest is accepted. This does not verify an image or signature. The policy covers regular containers in this labeled namespace only.
+
+### 3. Remove the lab policy and design the trust chain
 ```bash
 kubectl delete validatingadmissionpolicybinding course-digest-only
 kubectl delete validatingadmissionpolicy course-digest-only
 kubectl delete namespace policy-test
 ```
-Complete trust-review.md: verify installed release artifact if available, design signed Git revision policy and image signature admission, distinguish rotation through External Secrets from render-time injection. Actual signature and external-secret integrations require instructor setup.
+Complete trust-review.md: verify the installed release artifact if available, design a signed Git revision policy and image signature admission, and distinguish rotation through External Secrets from render-time injection. Signature enforcement and external-secret integrations are design-only here and require instructor setup to exercise.
 
 ## Evidence and reflection
 
-Submit accepted/rejected requests and a chain-of-trust review; never submit real secrets.
+### Verify your result
+
+- Record the dry-run denial and acceptance, or the reason the lab cluster does not support the policy and the design review you performed instead.
+- Document what the syntax policy actually checked and what signature, provenance, and secret controls you would add. Do not include secrets.
+
+### Reflect
+
+What could still be wrong with an image reference that passes the digest-syntax policy?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

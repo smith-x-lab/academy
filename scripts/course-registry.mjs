@@ -7,6 +7,10 @@ export const safePath=value=>typeof value==='string'&&!value.startsWith('/')&&!v
 export const courseRoute=c=>`/courses/${c.id}/`
 export const levelRoute=(c,l)=>`${courseRoute(c)}${typeof l==='string'?l:l.id}/`
 export const lessonRoute=(c,l)=>`${levelRoute(c,l.level)}session-${l.id}`
+const nonEmptyText=value=>typeof value==='string'&&value.trim().length>0
+const validObjectives=value=>Array.isArray(value)
+ ? value.length>0&&value.every(item=>nonEmptyText(item)&&!/[\r\n]/.test(item))
+ : nonEmptyText(value)
 export async function readCatalog(){
  const out=[]
  const entries=(await readdir(join(root,'content/courses'),{withFileTypes:true})).filter(e=>e.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))
@@ -19,7 +23,7 @@ export async function readCatalog(){
   for(const l of c.levels){if(!safeSlug(l.id)||levels.has(l.id)||!l.title)throw Error('Invalid level in '+c.id);levels.add(l.id)}
   const ids=new Set()
   for(const l of lessons){
-   if(!safeSlug(l.id)||ids.has(l.id)||!levels.has(l.level)||!l.title||!Number.isFinite(l.minutes)||l.minutes<=0||!l.objectives||!l.concepts||!l.lab||!l.evidence||!safePath(l.labPath)||!Array.isArray(l.questions)||l.questions.some(q=>!q.question||!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.answer)||!q.options[q.answer]))throw Error('Invalid lesson '+c.id+':'+l.id)
+   if(!safeSlug(l.id)||ids.has(l.id)||!levels.has(l.level)||!l.title||!Number.isFinite(l.minutes)||l.minutes<=0||!validObjectives(l.objectives)||!l.concepts||!l.lab||!l.evidence||!safePath(l.labPath)||!Array.isArray(l.questions)||l.questions.some(q=>!q.question||!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.answer)||!q.options[q.answer]))throw Error('Invalid lesson '+c.id+':'+l.id)
    ids.add(l.id)
    await access(join(root,c.labRoot,l.labPath,'README.md'))
   }

@@ -1,6 +1,6 @@
 ---
 title: "Multi-tenancy and onboarding"
-description: "Extend one tenant with a bounded ApplicationSet while protecting other tenants."
+description: "Authorize a preview namespace for one tenant through its project."
 prev: {"text":"25. Secrets and software supply chain","link":"/courses/argocd/senior/session-25"}
 next: {"text":"27. Governance and change control","link":"/courses/argocd/senior/session-27"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"27. Governance and change control","link":"/courses/argocd/senior
 
 ## Learning objectives
 
-Extend one tenant with a bounded ApplicationSet while protecting other tenants.
+- Authorize a preview namespace for one tenant through its project.
+- Generate and verify a preview Application with a fixed project and bounded inputs.
+- Show that a forbidden destination is rejected without changing the other tenant.
 
 ## Concepts
 
-A team project restricts destinations and sources, and RBAC controls callers. Generator templates multiply privileges, so keep projects fixed and inputs bounded. Avoid letting a tenant supply an arbitrary project or resource destination. Workload preservation after Application deletion is different from preventing Application deletion. Hard isolation may require separate instances and credentials; the lab uses a shared public fork.
+- **Bound the template.** Generators multiply the effects of a template. Keep the project fixed and constrain destination inputs.
+- **Separate actor and destination checks.** RBAC controls callers; the project controls allowed sources and destinations.
+- **Plan isolation and deletion separately.** Workload preservation does not prevent Application deletion. Hard isolation may require separate instances or credentials.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Add a preview namespace, explicitly authorize it, create a small ApplicationSet,
 
 <LabFiles course="argocd" id="26" />
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+### Before you start
+
+- Use the dedicated senior cluster with both tenant projects and your local Argo CD CLI connection.
+- Set `REPO_URL` to your learner repository; the preview ApplicationSet reads its overlay from that repository.
+
+### 1. Create the preview ApplicationSet
 
 ```bash
 bash senior/scripts/check-context.sh
@@ -32,17 +41,31 @@ kubectl patch appproject team-a -n argocd --type merge --patch-file sessions/26/
 sed "s|REPO_URL_PLACEHOLDER|$REPO_URL|g" sessions/26/preview-appset.yaml | kubectl apply -f -
 kubectl get applicationsets,applications -n argocd
 ```
-Wait for team-a-preview Application, then:
+**Expected:** The ApplicationSet generates `team-a-preview`. Wait for the Application before continuing.
+
+### 2. Sync preview and test the forbidden destination
 ```bash
 argocd app sync team-a-preview
 argocd app wait team-a-preview --health --sync --timeout 300
 argocd app create forbidden-tenant --project team-a --repo "$REPO_URL" --revision main --path labs/argocd/senior/tenants/team-b --dest-server https://kubernetes.default.svc --dest-namespace platform-b
 ```
-Expected refusal or InvalidSpecError. Never sync forbidden-tenant; delete non-cascading if it exists. Review preview AppSet's fixed project and strict template. The set preserves workloads on deletion; discuss create-update policy and required controller override before choosing it for a real fleet. Compare separate repo, cluster and identity per team; the same fork is a teaching simplification.
+**Expected:** Preview becomes Synced and Healthy. The cross-tenant destination is refused or shows an `InvalidSpecError`. Never sync `forbidden-tenant`; delete it non-cascading if it exists.
+
+### 3. Review the isolation trade-offs
+
+Review the preview ApplicationSet's fixed project and strict template. The set preserves workloads on deletion; discuss create-update policy and the required controller override before choosing it for a real fleet. Compare separate repo, cluster and identity per team; the shared learner repository is a teaching simplification.
 
 ## Evidence and reflection
 
-Submit generator output, project scope, negative case and isolation trade-off.
+### Verify your result
+
+- Record the preview Application's generated name, fixed project, destination, and health.
+- Save the permitted project scope and the forbidden-destination refusal. Do not sync the rejected case.
+- State the trade-off of using a shared learner repository in this lab.
+
+### Reflect
+
+What boundary could be lost if a tenant supplied the project name as an arbitrary generator parameter?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

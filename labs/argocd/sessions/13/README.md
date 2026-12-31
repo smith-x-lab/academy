@@ -2,7 +2,12 @@
 
 **Goal:** Render Kustomize and Helm inputs, deploy distinct multi-source resources, and verify authenticated reads from a private Git repository.
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+## Before you start
+
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+- Keep `REPO_URL` set to your learner repository and the Session 09 port-forward running. Helm is optional.
+
+## 1. Render the overlays and sync the multi-source Application
 
 ```bash
 for env in dev stage prod; do
@@ -16,9 +21,9 @@ argocd app wait mid-shared --health --sync --timeout 300
 argocd app get mid-shared
 kubectl get cm -n mid-dev
 ```
-The multi-source app owns course-notice and course-metadata; neither belongs to gitops-web-dev. Helm chart is an illustrative separate renderer, not deployed. Look up repo credential templates, OCI sources and verified SSH known hosts in the official declarative setup documentation. Compare their trust and authentication needs.
+**Expected:** The multi-source app owns `course-notice` and `course-metadata`; neither belongs to `gitops-web-dev`. The Helm chart is rendered only, not deployed. Look up repo credential templates, OCI sources and verified SSH known hosts in the official declarative setup documentation. Compare their trust and authentication needs.
 
-## Authenticate to a disposable private source
+## 2. Optional: Authenticate to a disposable private source
 
 Use only `k3d-gitops-mid` and its Session 09 Argo CD port-forward. Create a **new private SHA-1** GitHub repository (initialize it with a README on `main`), not a private copy of your course repository. Use your normal Git credentials to seed it, not the read-only credential Argo CD will use. If you cannot create a private repo or token, ask the instructor for a separate private fixture repo and a short-lived, scoped read-only credential. If no resource is available, record this checkpoint as not run.
 
@@ -74,7 +79,11 @@ kubectl --context k3d-gitops-mid -n mid-dev get configmap mid-private-lesson \
   -o jsonpath='{.data.checkpoint}{"\n"}'
 ```
 
-Expected: `private-source-ok`. Save only the anonymous-denial result (redact the repo URL if necessary), app sync status and fixture marker. Then clean up even if deployment failed: delete the Application if created, remove the project-scoped repository connection in **Settings → Repositories**, revoke the token in GitHub (or confirm revocation with the instructor), and remove the project.
+**Expected:** `private-source-ok`. Save only the anonymous-denial result (redact the repo URL if necessary), app sync status and fixture marker.
+
+## 3. Clean up if you ran the private-source exercise
+
+If you attempted the private-source exercise, clean up even if deployment failed: delete the Application if created, remove the project-scoped repository connection in **Settings → Repositories**, revoke the token in GitHub (or confirm revocation with the instructor), and remove the project.
 
 ```bash
 argocd app delete mid-private-lesson --cascade --yes  # if created
@@ -82,7 +91,7 @@ kubectl --context k3d-gitops-mid -n mid-dev delete configmap mid-private-lesson 
 kubectl --context k3d-gitops-mid -n argocd delete appproject mid-private-lesson --ignore-not-found
 ```
 
-Delete your disposable GitHub repository after revocation; do not delete the instructor's. If you cloned the fixture, verify `SEED_DIR` is the temporary path printed by `printf '%s\n' "$SEED_DIR"`, then remove it with `rm -r -- "$SEED_DIR"`. Keep the course fork, `course-mid`, `gitops-web-dev`, and `mid-shared` unchanged.
+Delete your disposable GitHub repository after revocation; do not delete the instructor's. If you cloned the fixture, verify `SEED_DIR` is the temporary path printed by `printf '%s\n' "$SEED_DIR"`, then remove it with `rm -r -- "$SEED_DIR"`. Keep the learner repository, `course-mid`, `gitops-web-dev`, and `mid-shared` unchanged.
 
 ## Checkpoint
 Provide rendered environment differences and the multi-source resource tree; explain collision risk. For private Git, show anonymous access denied, authenticated fixture deployment and credential cleanup (or state why it could not be run). Submit no credentials.

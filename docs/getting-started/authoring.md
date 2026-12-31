@@ -26,7 +26,10 @@ Create a lab README at labs/COURSE/sessions/01/README.md. Add a lesson record in
   "level": "beginner",
   "title": "Your lesson title",
   "minutes": 60,
-  "objectives": "What learners will achieve",
+  "objectives": [
+    "Compare the Git replica count with the live Deployment.",
+    "Explain why a one-time apply does not correct later drift."
+  ],
   "concepts": "Original explanatory content",
   "lab": "Practical task summary",
   "evidence": "What learners should observe and record",
@@ -42,6 +45,14 @@ Create a lab README at labs/COURSE/sessions/01/README.md. Add a lesson record in
 ```
 
 Answers are zero-based indexes. Use Markdown-friendly prose, meaningful options and appropriate lab safety instructions. The shared site supports a variable number of questions. Optional sharedPaths on the level or lesson list path prefixes within its lab directory.
+
+### Format a hands-on lesson
+
+- Write objectives as an array of short, measurable actions, one per line. The first also serves as the page description. Older lessons can still use a single string.
+- Put prerequisites before the first action. Break the lab into steps in the order learners run them. After key commands, say what output or state to look for.
+- Use the evidence section to verify the objectives with observable results. Give learners one question that asks them to explain what they observed before the existing knowledge check.
+
+See [Carnegie Mellon's learning-objective guidance](https://www.cmu.edu/teaching/designteach/design/learningobjectives.html), [Diátaxis on tutorials](https://diataxis.fr/tutorials/), and [Google's guidance on procedures](https://developers.google.com/style/procedures).
 
 Add content/courses/COURSE/setup.md if you need course-specific installation guidance. Course pages are generated from metadata and lab README files. Do not hand-edit docs/courses or generated registry JSON.
 

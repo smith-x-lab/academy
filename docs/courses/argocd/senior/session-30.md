@@ -1,6 +1,6 @@
 ---
 title: "Disaster recovery and incident response"
-description: "Rehearse backup and restore on an isolated management cluster."
+description: "Export disposable Argo CD state and import it into a fresh, isolated cluster."
 prev: {"text":"29. Upgrades and migrations","link":"/courses/argocd/senior/session-29"}
 next: {"text":"31. GitOps as a platform service","link":"/courses/argocd/senior/session-31"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"31. GitOps as a platform service","link":"/courses/argocd/senior/
 
 ## Learning objectives
 
-Rehearse backup and restore on an isolated management cluster.
+- Export disposable Argo CD state and import it into a fresh, isolated cluster.
+- Verify tenant scope before syncing the recorded revision and checking workload readiness.
+- Measure recovery time and backup age, distinguishing real import from Git bootstrap or tabletop.
 
 ## Concepts
 
-A GitOps recovery plan separates desired configuration from sensitive management state and workload data. An Argo CD export may include credentials or signing material; protect it like a secret. Restoration must verify cluster scope and policy before re-enabling delivery. A restore drill measures observed recovery time and recoverable state, not merely backup existence. Out-of-band access is essential when the deployment tool fails.
+- **Separate recovery domains.** Git holds desired configuration. An Argo CD export can contain credentials or signing material and does not include workload data.
+- **Verify scope before delivery.** Check the recovery cluster and restored policy before syncing. Retain out-of-band access.
+- **Measure a real restore.** Recovery time, backup age, and a delivered revision tell you more than the existence of an export.
 
 ## Hands-on lab
 
@@ -23,9 +27,15 @@ Export the disposable control plane and import it into a fresh cluster with a se
 
 <LabFiles course="argocd" id="30" />
 
-### Prepare and export
+### Before you start
 
-Run from `labs/argocd` in a dedicated Bash terminal. Use a matching Argo CD v3.5.12 CLI and only disposable lab data. Freeze changes to the fork during the drill. Verify `team-a-web` is Synced/Healthy and record its full `.status.sync.revision`. Do not export if the instance has real secrets or external cluster registrations. The guard below rejects automated Applications or ApplicationSet templates, destinations other than the named lab namespaces, and registered cluster Secrets. If a guard fails, investigate; do not bypass it.
+- Run from `labs/argocd` in a dedicated Bash terminal with a matching Argo CD v3.5.12 CLI and only disposable lab data.
+- Freeze changes to the learner repository during the drill. Verify `team-a-web` is Synced/Healthy and record its full `.status.sync.revision`.
+- Do not export if the instance has real secrets or external cluster registrations. Arrange a fresh isolated cluster for hands-on recovery.
+
+### 1. Guard the source and export privately
+
+The checks below reject automated Applications or ApplicationSet templates, destinations other than the named lab namespaces, and registered cluster Secrets. If a guard fails, investigate; do not bypass it.
 
 ```bash
 set -euo pipefail
@@ -51,8 +61,9 @@ argocd admin export --context "$SOURCE" -n argocd > "$BACKUP_PATH"
 test -s "$BACKUP_PATH"
 date -u +%FT%TZ
 ```
+**Expected:** The source checks pass and the private export is nonempty. Record the timestamp without opening or sharing the file.
 
-### Import into a clean cluster
+### 2. Import into a clean cluster
 
 Start the recovery timer. The recovery kubeconfig is separate: the original context is never switched. If you cannot run both clusters, use an instructor-provided disposable host for the recovery cluster, or stop the source lab cluster after export with `k3d cluster stop "$SOURCE_NAME"` under instructor supervision and restart it after the drill with `k3d cluster start "$SOURCE_NAME"` (set `SOURCE_NAME=gitops-senior`). Keep the export private in transit and at rest. If no safe restore environment is available, record a tabletop or Git-bootstrap rehearsal instead, and arrange an actual import before claiming the hands-on capstone.
 
@@ -90,9 +101,11 @@ BEFORE_OTHER_TENANT=$(recovery_k get deployment -n platform-b -o name)
 test -z "$BEFORE_OTHER_TENANT"
 ```
 
-Before syncing, confirm `team-a-web` is in project `team-a`, project allowlists match the approved fork and tenant namespaces, and any generated Applications have the expected ApplicationSet owner. If import fails or definitions need Git repair, record it separately; Git repairs do not prove import.
+**Expected:** The recovery cluster has a different UID, the imported projects and Applications are present, and neither tenant has a Deployment yet.
 
-### Verify delivery and clean up
+Before syncing, confirm `team-a-web` is in project `team-a`, project allowlists match the approved learner repository and tenant namespaces, and any generated Applications have the expected ApplicationSet owner. If import fails or definitions need Git repair, record it separately; Git repairs do not prove import.
+
+### 3. Verify same-revision delivery
 
 In a second terminal use the private kubeconfig path from this run: `kubectl --kubeconfig "$RECOVERY_KUBECONFIG" --context k3d-gitops-senior-recovery -n argocd port-forward svc/argocd-server 8083:443`. Set the variable there first; do not share or submit the file. Verify the forward is listening before login. Use the restored lab credentials, not the fresh bootstrap password. The insecure flag below is for localhost only.
 
@@ -109,11 +122,23 @@ test -z "$AFTER_OTHER_TENANT"
 date -u +%FT%TZ
 ```
 
+**Expected:** Tenant A is Synced and Healthy at the recorded revision with a ready Deployment. There is no Deployment in tenant B.
+
+### 4. Record evidence and clean up
+
 Record the source and recovery context names, elapsed recovery time, backup age, matching revision, policy checks and workload readiness. Verify no tenant-B workload was deployed by the tenant-A sync. Stop the recovery port-forward. On success or failure, delete **only the recovery cluster created by your run** using `KUBECONFIG="$RECOVERY_KUBECONFIG" k3d cluster delete "$RECOVERY_NAME"`; remove the three private files with `rm -f -- "$BACKUP_PATH" "$RECOVERY_KUBECONFIG" "$DR_DIR/argocd-config"` then `rmdir -- "$DR_DIR"`. If the drill stops after cluster creation but before kubeconfig export, verify ownership of the cluster and export its private kubeconfig before running the scoped deletion. Do not submit backup files, kubeconfigs, tokens or passwords.
 
 ## Evidence and reflection
 
-Submit sanitized evidence of distinct contexts, restored scope, matching revision, workload readiness, measured recovery time and backup age. Never submit backups, kubeconfigs or credentials.
+### Verify your result
+
+- Record distinct contexts and the restored project and Application scope before syncing.
+- Show the recorded revision syncs in recovery and its workload becomes ready. Record elapsed recovery time and backup age.
+- Label Git bootstrap or tabletop evidence separately; neither counts as a live import. Never share backups, kubeconfigs, or credentials.
+
+### Reflect
+
+What does a controlled sync after import prove that a non-empty export does not?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

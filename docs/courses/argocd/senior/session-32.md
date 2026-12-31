@@ -1,6 +1,6 @@
 ---
 title: "Enterprise platform capstone"
-description: "Integrate tenant controls, release governance, observability and recovery procedures."
+description: "Deliver a reviewed tenant release and demonstrate that policy constrains its scope."
 prev: {"text":"31. GitOps as a platform service","link":"/courses/argocd/senior/session-31"}
 next: false
 ---
@@ -11,11 +11,15 @@ next: false
 
 ## Learning objectives
 
-Integrate tenant controls, release governance, observability and recovery procedures.
+- Deliver a reviewed tenant release and demonstrate that policy constrains its scope.
+- Show a bounded fault recovery and a live alert that fires and resolves.
+- Prove recovery with an isolated import and controlled sync of the recorded revision.
 
 ## Concepts
 
-A platform engineering capstone should connect each architectural decision to a measurable failure or risk. Demonstrate tenant boundaries, controlled source changes, an observable delivery process and recovery under realistic constraints. Distinguish verified evidence from proposals and identify residual risks. A reviewable repository and runbook matter more than the number of features enabled.
+- **Connect controls to risks.** Prove tenant boundaries, reviewed source changes, and observable delivery rather than listing features.
+- **Show real recovery.** Verify an isolated import and sync. Keep tabletop or architecture proposals separate from observations.
+- **Document the limits.** A reviewable repository, runbook, and residual risk record help others reproduce the exercise.
 
 ## Hands-on lab
 
@@ -23,15 +27,40 @@ Deliver a tenant release and demonstrate a refused operation, release governance
 
 <LabFiles course="argocd" id="32" />
 
-Use your fork and the dedicated senior cluster. Start from previous session and verify context.
+### Before you start
 
-### Final project
-1. Make an original tenant-A release; render and submit a PR with scope, review evidence and rollback plan. Deploy it; verify tenant-B remains unchanged.
-2. Demonstrate Argo CD RBAC and Kubernetes authorization positive/negative results; show a forbidden tenant destination fails. Explain design for external credentials, SSO and admission signature enforcement.
-3. Demonstrate release policy or guarded prune behavior and a bounded fault/recovery observation. Record merge-to-healthy evidence. Run [Session 28](/courses/argocd/senior/session-28) and show the same alert inactive, firing, then resolved/inactive with timestamps and scrape query results. A rule file, unit test or metric screenshot alone is not enough; notification delivery is not required.
-4. Run [Session 30](/courses/argocd/senior/session-30) and prove an actual export/import into a fresh, isolated cluster. Show distinct contexts, restored project and application scope, a controlled sync at the recorded revision and a ready workload. Include the measured recovery time and backup age. Git bootstrap and tabletop are separate evidence and do not meet this requirement. If local resources are insufficient, schedule an instructor-hosted disposable run before hands-on sign-off.
-5. Provide PR links, sanitized output, observed limitations, architecture decision, tenant onboarding procedure, SLO/business cost model and platform contract. Do not submit secret values or backups. Production HA and an actual supported version transition are advanced exercises, not capstone requirements.
-### Cleanup after grading
+- Use your learner repository and the dedicated senior cluster from the previous session. Verify the context and tenant baselines.
+- Arrange an isolated disposable cluster for the recovery drill. If local resources are insufficient, schedule an instructor-hosted disposable run before hands-on sign-off.
+- Production HA and an actual supported version transition are advanced exercises, not capstone requirements.
+
+### 1. Ship a reviewed tenant-A release
+
+Make an original tenant-A release; render and submit a PR with scope, review evidence and rollback plan. Deploy it and verify both tenants.
+
+**Expected:** Tenant A reaches the reviewed revision and tenant B remains unchanged.
+
+### 2. Prove tenant boundaries and release controls
+
+Demonstrate Argo CD RBAC and Kubernetes authorization positive/negative results; show a forbidden tenant destination fails. Explain the design for external credentials, SSO and admission signature enforcement; these are design outcomes.
+
+Demonstrate release policy or guarded prune behavior and a bounded fault/recovery observation. Record merge-to-healthy evidence.
+
+### 3. Capture an alert firing and resolving
+
+Run [Session 28](/courses/argocd/senior/session-28) and capture timestamps and scrape query results. A rule file, unit test or metric screenshot alone is not enough; notification delivery is not required.
+
+**Expected:** The same alert is initially inactive, then firing, and finally resolved/inactive.
+
+### 4. Prove recovery on an isolated cluster
+
+Run [Session 30](/courses/argocd/senior/session-30) and show distinct contexts, restored project and application scope, a controlled sync at the recorded revision and a ready workload. Include measured recovery time and backup age.
+
+**Expected:** An actual export/import into a fresh, isolated cluster restores delivery at the recorded revision. Git bootstrap and tabletop are separate evidence and do not meet this requirement.
+
+### 5. Submit the evidence and clean up after grading
+
+Provide PR links, sanitized output, observed limitations, architecture decision, tenant onboarding procedure, SLO/business cost model and platform contract. Do not submit secret values or backups.
+
 ```bash
 bash senior/scripts/check-context.sh
 k3d cluster delete gitops-senior
@@ -40,7 +69,15 @@ Stop port-forwards, use Session 30's cleanup for any recovery cluster you create
 
 ## Evidence and reflection
 
-Submit PR and policy evidence, timestamped alert firing and resolution, observed isolated import and matching-revision workload readiness, plus architecture, SLO/cost assumptions and the service contract. Tabletop and Git bootstrap do not count as hands-on restore.
+### Verify your result
+
+- Record the reviewed release, permission and policy results, and evidence the other tenant stayed unchanged.
+- Provide timestamps and scrape evidence for a real firing and resolved alert, plus bounded fault and recovery observations.
+- Show the isolated import, matching synced revision, and workload readiness. Include architecture, SLO and cost assumptions, and the service contract. Tabletop or Git bootstrap does not meet the hands-on restore requirement.
+
+### Reflect
+
+Which risk remains after your capstone, and what evidence or safeguard would reduce it?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 

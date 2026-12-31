@@ -1,6 +1,6 @@
 ---
 title: "Secrets and source integrity"
-description: "Keep secret values outside Git and rendered output; explain signature enforcement and hydration."
+description: "Reference a Kubernetes Secret without committing or rendering its value."
 prev: {"text":"15. Projects, RBAC and access control","link":"/courses/argocd/intermediate/session-15"}
 next: {"text":"17. Change control and promotion","link":"/courses/argocd/intermediate/session-17"}
 ---
@@ -11,11 +11,15 @@ next: {"text":"17. Change control and promotion","link":"/courses/argocd/interme
 
 ## Learning objectives
 
-Keep secret values outside Git and rendered output; explain signature enforcement and hydration.
+- Reference a Kubernetes Secret without committing or rendering its value.
+- Verify the rollout without reading the Secret and clean up the reference before deleting it.
+- Identify where signed-source verification and hydration fit in a delivery design.
 
 ## Concepts
 
-Keep sensitive values at the destination, with the Git declaration pointing to a reference. Real teams often use External Secrets, Sealed Secrets or an equivalent controller and external store. Kubernetes Secret base64 is not encryption. Signature verification can constrain trusted source revisions. Hydration generates reviewable YAML into a separate branch; actual use requires carefully scoped write access and supported install components. The design-only examples are intentionally not enabled.
+- **Reference secrets at the destination.** Git can point to a Secret without storing its value. Kubernetes Secret base64 is not encryption.
+- **Verify revisions separately.** A signature policy restricts which source revisions are trusted; it does not manage runtime secrets.
+- **Hydration produces reviewable output.** A separate render branch needs supported components and scoped write access. External secret integration, signature verification, and hydration are design examples here.
 
 ## Hands-on lab
 
@@ -23,7 +27,12 @@ Create a dummy runtime Secret outside Git, reference its key from the developmen
 
 <LabFiles course="argocd" id="16" />
 
-Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+### Before you start
+
+- The dev Application and its overlay are available. Use only the dummy value supplied here, never a real credential.
+- Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
+
+### 1. Reference a dummy Secret and verify the rollout
 
 ```bash
 kubectl create secret generic demo-runtime -n mid-dev --from-literal=example=not-a-real-secret
@@ -41,12 +50,26 @@ argocd app wait gitops-web-dev --health --sync --timeout 300
 kubectl get secret demo-runtime -n mid-dev
 kubectl rollout status deployment/gitops-web -n mid-dev
 ```
+**Expected:** The dummy Secret exists and the Deployment rolls out successfully without printing the Secret contents.
+
+### 2. Review the design-only integrations
+
 The local dummy emulates a destination-side secret provider. Do not print contents. Review external-secret.example.yaml, source-integrity.example.yaml and hydrator.example.yaml; these are design-only snippets and require an operator/store, trusted key, and hydrator install/write credential respectively. Document how a signed commit policy would reject an unsigned revision and how rendered YAML can be reviewed without exposing secrets.
+
+### 3. Remove the reference before deleting the dummy Secret
 Remove the patch entry and file, commit/push and sync; only then delete the dummy Secret.
 
 ## Evidence and reflection
 
-Submit the reference YAML, non-secret verification and a proposed trust/secret architecture; no token or Secret contents.
+### Verify your result
+
+- Record the reference YAML and a successful rollout without exposing Secret contents.
+- Confirm the reference is removed and synced before the temporary Secret is deleted.
+- Sketch where secret resolution, signature verification, and hydration would run. Label these as design choices.
+
+### Reflect
+
+What did the rollout tell you that you did not need to learn by printing the Secret value?
 
 Record the evidence privately; never include credentials, private keys or real backups.
 
