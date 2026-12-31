@@ -49,11 +49,12 @@ argocd app set gitops-web --sync-policy automated --self-heal --auto-prune
 5. Save the evidence in your own course notes. Avoid passwords, tokens and personal data.
 ### Cleanup (only after submitting)
 ```bash
+test "$(kubectl config current-context)" = k3d-gitops-course || { echo 'Select k3d-gitops-course first.' >&2; exit 1; }
 argocd app delete gitops-web --cascade
 kubectl get all -n gitops-demo
 kubectl delete namespace gitops-demo
 kubectl delete appproject course -n argocd
-kind delete cluster --name gitops-course
+k3d cluster delete gitops-course
 ```
 A non-cascading delete would preserve managed workloads; contrast this with the explicit cascade above. Ensure no other user's workloads exist and stop port-forwards. Revoke any private repo test token.
 
@@ -78,4 +79,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/beginner)

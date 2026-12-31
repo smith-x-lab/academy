@@ -11,8 +11,8 @@
   "prerequisites": [],
   "references": [
     {
-      "text": "Docker guide inspiration",
-      "url": "https://academy.mlopsmena.com/en/guides/docker/beginner"
+      "text": "Docker documentation",
+      "url": "https://docs.docker.com/get-started/"
     }
   ],
   "levels": [
@@ -22,7 +22,6 @@
       "code": "DOCKER-101",
       "description": "Planned course on the container lifecycle, images and practical Docker workflows.",
       "prerequisite": "Basic command-line familiarity",
-      "source": "https://academy.mlopsmena.com/en/guides/docker/beginner",
       "sharedPaths": []
     }
   ]

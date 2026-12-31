@@ -23,7 +23,7 @@ Simulate an external scaling controller by hand, ignore only replicas, test pres
 
 <LabFiles course="argocd" id="10" />
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl scale deployment/gitops-web -n mid-dev --replicas=2
@@ -69,4 +69,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/mid)

@@ -2,7 +2,7 @@
 
 **Goal:** Keep secret values outside Git and rendered output; explain signature enforcement and hydration.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl create secret generic demo-runtime -n mid-dev --from-literal=example=not-a-real-secret

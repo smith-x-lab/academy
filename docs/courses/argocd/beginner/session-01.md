@@ -23,13 +23,25 @@ Compare declarative YAML with an intentionally changed live Deployment. Record b
 
 <LabFiles course="argocd" id="01" />
 
-Start from the previous session. See the [root setup](/courses/argocd/setup).
+Start with the [course setup](/courses/argocd/setup).
+
+### Install k3d and create the lab cluster
+
+Start Docker or Docker Desktop. Install k3d with `brew install k3d` if you use Homebrew, or download the binary for your OS and architecture from the [k3d release page](https://github.com/k3d-io/k3d/releases/latest) and put it on your `PATH`. See the [k3d installation guide](https://k3d.io/stable/#installation) for platform-specific steps.
+
+```bash
+docker info --format '{{.ServerVersion}}'
+k3d version
+k3d cluster create gitops-course --wait --timeout 180s
+kubectl config use-context k3d-gitops-course
+kubectl get nodes
+```
+
+Continue only once the node is `Ready` and `kubectl config current-context` prints `k3d-gitops-course`. If you already created this **disposable course cluster**, reuse it rather than creating it again. The course uses `kubectl port-forward`, so no application ports need to be published when creating the cluster.
 
 ### Run the baseline
 ```bash
-kind create cluster --name gitops-course
 kubectl config current-context
-kubectl get nodes
 kubectl create namespace baseline
 kubectl apply -n baseline -f apps/demo/
 kubectl rollout status deployment/gitops-web -n baseline --timeout=180s
@@ -42,7 +54,7 @@ Wait for two replicas; the file declares one. No GitOps controller corrects this
 kubectl apply -n baseline -f apps/demo/
 kubectl delete namespace baseline
 ```
-Keep the kind cluster for session 02.
+Keep the k3d cluster for [Session 02](/courses/argocd/beginner/session-02).
 
 ## Evidence and reflection
 
@@ -59,4 +71,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/beginner)

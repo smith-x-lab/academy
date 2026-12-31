@@ -23,7 +23,7 @@ Create a dummy runtime Secret outside Git, reference its key from the developmen
 
 <LabFiles course="argocd" id="16" />
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl create secret generic demo-runtime -n mid-dev --from-literal=example=not-a-real-secret
@@ -59,4 +59,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/mid)

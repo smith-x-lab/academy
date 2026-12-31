@@ -23,11 +23,11 @@ Install Argo CD, inspect Pods and custom resources, then connect the CLI and das
 
 <LabFiles course="argocd" id="02" />
 
-Start from the previous session. See the [root setup](/courses/argocd/setup).
+Use the `gitops-course` k3d cluster created in [Session 01](/courses/argocd/beginner/session-01). If you do not have it, follow that session's k3d setup before installing Argo CD.
 
 ### Install
 ```bash
-kubectl config use-context kind-gitops-course
+kubectl config use-context k3d-gitops-course
 kubectl get nodes
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION:-v3.5.12}/manifests/install.yaml"
@@ -63,4 +63,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/beginner)

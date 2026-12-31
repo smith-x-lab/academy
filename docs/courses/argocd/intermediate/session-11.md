@@ -23,7 +23,7 @@ Add a harmless ConfigMap with prune confirmation, remove it from the overlay and
 
 <LabFiles course="argocd" id="11" />
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl patch application gitops-web-dev -n argocd --type merge --patch-file sessions/11/policy-patch.yaml
@@ -65,4 +65,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/mid)

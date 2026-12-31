@@ -2,7 +2,7 @@
 
 **Goal:** Separate expected controller-managed fields from real drift; examine resource tracking and orphan warnings.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl scale deployment/gitops-web -n mid-dev --replicas=2

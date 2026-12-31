@@ -2,7 +2,7 @@
 
 **Goal:** Inspect component logs and metrics; formulate a safe upgrade and backup plan.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl logs -n argocd deploy/argocd-repo-server --tail=40

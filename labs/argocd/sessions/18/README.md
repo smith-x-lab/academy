@@ -2,7 +2,7 @@
 
 **Goal:** Validate manifests on a pull request; separate CI checks from cluster reconciliation.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 bash sessions/18/validate.sh

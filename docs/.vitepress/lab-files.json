@@ -170,7 +170,9 @@
   "argocd:13": {
     "own": [
       "sessions/13/README.md",
-      "sessions/13/multi-source.yaml"
+      "sessions/13/multi-source.yaml",
+      "sessions/13/private-fixture.yaml",
+      "sessions/13/private-source.yaml"
     ],
     "shared": [
       "intermediate/base/content.yaml",
@@ -304,7 +306,8 @@
   },
   "argocd:20": {
     "own": [
-      "sessions/20/README.md"
+      "sessions/20/README.md",
+      "sessions/20/release.sh"
     ],
     "shared": [
       "intermediate/base/content.yaml",
@@ -455,6 +458,7 @@
   "argocd:28": {
     "own": [
       "sessions/28/README.md",
+      "sessions/28/alert-lab.yaml",
       "sessions/28/cost.py",
       "sessions/28/prometheus-rules.example.yaml"
     ],
@@ -494,6 +498,7 @@
   "argocd:30": {
     "own": [
       "sessions/30/README.md",
+      "sessions/30/check-scope.py",
       "sessions/30/recovery-checklist.md"
     ],
     "shared": [

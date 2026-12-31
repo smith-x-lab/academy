@@ -2,7 +2,7 @@
 
 **Goal:** Order deployments using hook phases and waves; test a health-check function without applying a CRD.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 Copy preflight.yaml, verify.yaml and wave-patch.yaml from sessions/12 to intermediate/overlays/dev. Add both Job files to the resources list and wave-patch.yaml to patches (use the same path syntax as release.yaml).
 ```bash

@@ -1,6 +1,6 @@
 # Publish the academy
 
-Run these commands from the Git repository root with Node.js 22 or later:
+Run these commands from the Git repository root with Node.js 26 LTS:
 
 ```bash
 npm ci

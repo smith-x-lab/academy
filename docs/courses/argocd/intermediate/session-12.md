@@ -23,7 +23,7 @@ Add a preflight Job, a wave for website content and a PostSync HTTP check. Test 
 
 <LabFiles course="argocd" id="12" />
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 Copy preflight.yaml, verify.yaml and wave-patch.yaml from sessions/12 to intermediate/overlays/dev. Add both Job files to the resources list and wave-patch.yaml to patches (use the same path syntax as release.yaml).
 ```bash
@@ -58,4 +58,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/mid)

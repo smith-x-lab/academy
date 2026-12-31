@@ -1,4 +1,4 @@
-# Smith X Academy
+# SmithX Academy
 
 A standalone, extensible VitePress learning platform for practical technical courses. Argo CD is published with 32 sessions, 96 self-check questions and 54 hours. Docker is a draft scaffold for future content.
 
@@ -8,7 +8,7 @@ Suggested repository: [smith-x-lab/academy](https://github.com/smith-x-lab/acade
 
 ## Run locally
 
-Node.js 22+:
+Node.js 26 LTS:
 
 ```bash
 npm ci
@@ -45,3 +45,10 @@ Read [course setup](content/courses/argocd/setup.md) and [lab README](labs/argoc
 The old apps, intermediate, senior and sessions directories have moved under labs/argocd. The lesson routes have moved under /courses/argocd; legacy routes redirect. Browser-based Argo CD progress is migrated on the same origin from the old storage key. If an existing fork contains learner changes, merge carefully and move those changes to the scoped directories rather than blindly replacing them. Existing live Argo CD Applications using old source paths must be updated before syncing; disable automation and review differences first. The project defaults to smith-x-lab/academy and automatically uses the actual GitHub repository in CI or when a GitHub remote is configured.
 
 See [publishing](docs/getting-started/publishing.md).
+
+## License
+
+- **Code:** [Apache License 2.0](LICENSE) applies to original site code, scripts, workflows, lab manifests, and code examples, including examples embedded in lessons.
+- **Course content:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CONTENT) applies to original lessons, quizzes, and explanatory text, including lab instructions. When sharing or adapting this material, credit **SmithX Academy**, link to the source and the license, and indicate any changes.
+
+Third-party material is not relicensed by this repository. Follow the applicable third-party terms and retain existing notices and source attribution.

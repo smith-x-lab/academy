@@ -86,7 +86,7 @@
     "minutes": 90,
     "objectives": "Create an Application from a Git source; manually synchronize it; interpret the resource tree and status fields.",
     "concepts": "An Application links a source repository, a tracked revision and a manifest path to a destination. Initially, creating the definition registers the desired state without deploying workloads when manual sync is selected. Sync applies the intended resources. Health describes whether managed resources are operating successfully; sync status describes whether they match the rendered configuration. A healthy workload may be out of sync, and a failed workload may match Git exactly.",
-    "lab": "Deploy the demo website from your fork. Compare status before and after synchronizing, inspect the tree and open the site through a port-forward.",
+    "lab": "Deploy the demo website from your learner repository. Compare status before and after synchronizing, inspect the tree and open the site through a port-forward.",
     "evidence": "Provide before and after status, a working website screenshot and the source commit ID.",
     "questions": [
       {
@@ -484,10 +484,10 @@
     "level": "intermediate",
     "title": "Sources and manifest rendering",
     "minutes": 90,
-    "objectives": "Render Kustomize and Helm inputs; describe repository credentials, OCI and multi-source ownership.",
+    "objectives": "Render Kustomize and Helm inputs; explain OCI and multi-source ownership; verify least-privilege access to a private Git source.",
     "concepts": "Argo CD can render plain YAML, Kustomize, Helm and other supported source types. Helm rendering does not imply a Helm release record. Multiple sources are rendered independently and combined; collisions on resource identity can override one source, so prefer distinct responsibilities rather than accidental ordering. Keep repository credentials read-only and use HTTPS trust or verified SSH host keys. Credential templates are useful for controlled URL prefixes, not arbitrary sources.",
-    "lab": "Inspect environment overlays, render a small Helm chart locally if Helm is installed, and deploy a multi-source Application with distinct ConfigMaps.",
-    "evidence": "Provide the rendered environment differences and the multi-source resource tree; explain collision risk.",
+    "lab": "Render environment overlays, optionally render the Helm chart, and deploy a multi-source Application. Test anonymous denial on a disposable private repository, authenticate with a scoped read-only token, deploy the fixture and clean up.",
+    "evidence": "Provide rendered environment differences and explain collision risk using the multi-source tree. Provide sanitized proof of anonymous denial, authenticated deployment and credential cleanup, or explain why the private-source checkpoint was not run.",
     "questions": [
       {
         "question": "What does Kustomize provide?",
@@ -767,10 +767,10 @@
     "level": "intermediate",
     "title": "Final project: multi-environment GitOps platform",
     "minutes": 120,
-    "objectives": "Integrate environment overlays, generated applications, security boundaries and controlled release processes.",
+    "objectives": "Promote one immutable multi-architecture image index through dev, stage and prod using reviewed PRs and per-environment render and live checks.",
     "concepts": "An effective GitOps system combines clear source ownership, rendered desired state, policy controls, automated reconciliation and measurable operational outcomes. A strong capstone demonstrates the same approved configuration through multiple environments, shows that unsafe operations are blocked, and documents how to diagnose and recover from an incident. Choose a design that can be defended, not simply a green dashboard.",
-    "lab": "Deliver a reviewed release through three environments, demonstrate policy and recovery, and document an operational checklist.",
-    "evidence": "Submit repo/PR links, release evidence, architecture diagram, authorization matrix, incident and maintenance runbook.",
+    "lab": "Verify the nginx index supports your lab architecture. Promote its exact digest through three sequential reviewed PRs. Check the render, synced revision, ready replicas and served site before advancing; demonstrate policy and recovery.",
+    "evidence": "Submit three reviewed PR links and the pinned image index. For each environment record the rendered image, synced revision, ready replicas, Pod image IDs and served marker. Include policy and recovery evidence, architecture diagram, authorization matrix and runbook.",
     "questions": [
       {
         "question": "What demonstrates successful delivery?",
@@ -849,8 +849,8 @@
     "minutes": 120,
     "objectives": "Classify control-plane outages and demonstrate recovery without destroying workloads.",
     "concepts": "Delivery availability differs from workload availability. Interruption of rendering stops new desired-state evaluation; interruption of reconciliation delays sync and self-heal; interruption of API access affects operators. Existing healthy workloads may continue serving, although other dependencies can fail. Cache loss is normally recoverable, unlike durable-state loss. High availability also requires failure-domain placement and adequate dependent services.",
-    "lab": "Execute bounded repo-server and controller fault drills on the disposable cluster, observe workload readiness, then restore replica counts.",
-    "evidence": "Submit an impact matrix, before/during/after evidence and a short incident update.",
+    "lab": "Execute bounded repo-server and controller fault drills on the disposable non-HA cluster. Advanced option: on an instructor-provisioned HA cluster, remove one repo-server replica and verify delivery of a new revision.",
+    "evidence": "Submit an impact matrix, before/during/after evidence and an incident update. Report HA replica-loss results separately if you ran the advanced option.",
     "questions": [
       {
         "question": "What can continue during a controller pause?",
@@ -1089,8 +1089,8 @@
     "minutes": 120,
     "objectives": "Build evidence-based indicators and reason about operational costs.",
     "concepts": "Differentiate service-level indicators from component signals. Merge-to-healthy latency and desired-state freshness reflect customer experience, while queue length, render errors and CPU reveal causes. Alert with ownership and a response action, avoiding noisy one-off conditions. Cost is driven by resources, storage and network/provider traffic. Treat illustrative models as estimates and validate actual metrics in the version deployed.",
-    "lab": "Inspect exported metrics, write PromQL alert designs, compute budget scenarios and define a platform service objective.",
-    "evidence": "Submit metric observations, one actionable alert and SLO/cost assumptions.",
+    "lab": "Scrape live Argo CD metrics with standalone Prometheus, interrupt and restore a dedicated lab scrape target, and observe an alert fire and resolve. Define a platform SLO and estimate cost.",
+    "evidence": "Submit timestamped inactive, firing and resolved states with the scrape query results, metric observations and SLO/cost assumptions.",
     "questions": [
       {
         "question": "Which is tenant-facing?",
@@ -1129,8 +1129,8 @@
     "minutes": 120,
     "objectives": "Rehearse a safe installation change and adopt an existing workload without prune.",
     "concepts": "Treat deployment control-plane upgrades as high-impact changes. Read every intervening upgrade guide; compare signed releases and maintain customizations declaratively. A dry-run detects some admission issues but is not a real upgrade. Adoption should start with observation and review, not immediate pruning. A successful migration is measured by ownership, correct reconciliation and preserved services.",
-    "lab": "Dry-run the pinned install manifest and adopt an existing unmanaged web app manually into a separate project. Write a staged upgrade record.",
-    "evidence": "Submit dry-run output, tracking evidence, adoption diff and upgrade/rollback checklist.",
+    "lab": "Dry-run the current pinned manifest and adopt an unmanaged workload without prune. Advanced option: exercise an instructor-verified version transition on a separate disposable cluster.",
+    "evidence": "Submit the dry-run output, tracking evidence, adoption diff and upgrade/rollback checklist. If you ran the advanced option, show before/after running versions and delivery evidence separately.",
     "questions": [
       {
         "question": "What should precede an actual minor upgrade?",
@@ -1169,8 +1169,8 @@
     "minutes": 120,
     "objectives": "Rehearse backup and restore on an isolated management cluster.",
     "concepts": "A GitOps recovery plan separates desired configuration from sensitive management state and workload data. An Argo CD export may include credentials or signing material; protect it like a secret. Restoration must verify cluster scope and policy before re-enabling delivery. A restore drill measures observed recovery time and recoverable state, not merely backup existence. Out-of-band access is essential when the deployment tool fails.",
-    "lab": "Export the lab control plane, optionally restore into a separate clean kind cluster, verify tenant policy and perform a controlled sync. Use Git bootstrap as a lower-resource fallback and state which method was tested.",
-    "evidence": "Submit recovery timeline, restored revision and gaps; never submit backups, tokens or passwords.",
+    "lab": "Export the disposable control plane and import it into a fresh cluster with a separate kubeconfig. Verify tenant scope, sync the recorded revision and confirm workload readiness. Git bootstrap and tabletop are separate exercises, not substitutes for import.",
+    "evidence": "Submit sanitized evidence of distinct contexts, restored scope, matching revision, workload readiness, measured recovery time and backup age. Never submit backups, kubeconfigs or credentials.",
     "questions": [
       {
         "question": "What should be protected in an Argo CD export?",
@@ -1249,8 +1249,8 @@
     "minutes": 120,
     "objectives": "Integrate tenant controls, release governance, observability and recovery procedures.",
     "concepts": "A platform engineering capstone should connect each architectural decision to a measurable failure or risk. Demonstrate tenant boundaries, controlled source changes, an observable delivery process and recovery under realistic constraints. Distinguish verified evidence from proposals and identify residual risks. A reviewable repository and runbook matter more than the number of features enabled.",
-    "lab": "Deliver a tenant release, prove a refused operation, complete a failure drill, show observability and explain recovery plus the platform contract.",
-    "evidence": "Submit Git repository and PR, architecture, policy tests, recovery evidence, SLO/dashboard plan and service contract.",
+    "lab": "Deliver a tenant release and demonstrate a refused operation, release governance and bounded fault recovery. Fire and resolve a real scrape alert in Session 28 and verify an isolated import and controlled sync in Session 30.",
+    "evidence": "Submit PR and policy evidence, timestamped alert firing and resolution, observed isolated import and matching-revision workload readiness, plus architecture, SLO/cost assumptions and the service contract. Tabletop and Git bootstrap do not count as hands-on restore.",
     "questions": [
       {
         "question": "What is strongest capstone evidence?",

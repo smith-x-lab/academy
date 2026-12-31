@@ -2,7 +2,7 @@
 
 **Goal:** Generate Applications with a list generator; distinguish generated specs from hand-maintained apps.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 sed "s|REPO_URL_PLACEHOLDER|$REPO_URL|g" sessions/14/applicationset.yaml | kubectl apply -f -

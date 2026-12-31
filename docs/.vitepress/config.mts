@@ -19,14 +19,14 @@ const courseSidebar=Object.fromEntries(published.map((c:any)=>[`/courses/${c.id}
  ...c.levels.map((l:any)=>({text:l.title,collapsed:true,items:[{text:'Level overview',link:`/courses/${c.id}/${l.id}/`},...c.lessons.filter((x:any)=>x.level===l.id).map((x:any)=>({text:`${x.id}. ${x.title}`,link:`/courses/${c.id}/${l.id}/session-${x.id}`}))]}))
 ]]))
 export default defineConfig({
- title:'Smith X Academy',description:'Hands-on learning paths for DevOps, containers, Kubernetes and platform engineering.',lang:'en-US',base,cleanUrls:false,
+ title:'SmithX Academy',description:'Hands-on learning paths for DevOps, containers, Kubernetes and platform engineering.',lang:'en-US',base,cleanUrls:false,
  srcExclude:['public/**'],ignoreDeadLinks:[/^https?:\/\/localhost(?::\d+)?(?:[/:].*)?$/],
  themeConfig:{
    nav:[{text:'Courses',link:'/courses/'},{text:'Getting started',link:'/getting-started/setup'},{text:'Contribute',link:'/getting-started/authoring'}],
    sidebar:{...courseSidebar,'/getting-started/':guideSidebar,'/courses/':guideSidebar},
    search:{provider:'local'},outline:{level:[2,3],label:'On this page'},
    socialLinks:repoUrl?[{icon:'github',link:repoUrl}]:[],
-   footer:{message:'Hands-on technical learning. Use disposable environments for experiments.',copyright:'Smith X Academy · Independent learning material'},
+   footer:{message:'Hands-on technical learning. Use disposable environments for experiments.',copyright:'SmithX Academy · Independent learning material'},
    repoUrl,branch
  }
 })

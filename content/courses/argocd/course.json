@@ -10,7 +10,7 @@
   "version": "Argo CD v3.5.12",
   "prerequisites": [
     "Basic Kubernetes and Git knowledge",
-    "Docker-compatible runtime, kind, kubectl and Bash",
+    "Docker, k3d, kubectl and Bash",
     "Matching Argo CD CLI; Python 3 and PyYAML for senior labs"
   ],
   "references": [
@@ -26,7 +26,6 @@
       "code": "ARGOCD-101",
       "description": "Learn the GitOps reconciliation loop, deploy an application, automate sync and recover from failures.",
       "prerequisite": "Basic Git and Kubernetes knowledge.",
-      "source": "https://academy.mlopsmena.com/en/guides/argo-cd/beginner",
       "sharedPaths": [
         "apps/demo/"
       ]
@@ -37,7 +36,6 @@
       "code": "ARGOCD-201",
       "description": "Extend the demo into a reviewed development, staging and production delivery model.",
       "prerequisite": "Complete Fundamentals or have equivalent hands-on skills.",
-      "source": "https://academy.mlopsmena.com/en/guides/argo-cd/mid",
       "sharedPaths": [
         "intermediate/base/",
         "intermediate/overlays/"
@@ -49,7 +47,6 @@
       "code": "ARGOCD-301",
       "description": "Operate a shared GitOps platform with tenant boundaries, governance, observability and recovery.",
       "prerequisite": "Complete Advanced GitOps or have equivalent experience.",
-      "source": "https://academy.mlopsmena.com/en/guides/argo-cd/senior",
       "sharedPaths": [
         "senior/tenants/",
         "senior/scripts/"

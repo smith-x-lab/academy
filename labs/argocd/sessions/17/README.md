@@ -2,7 +2,7 @@
 
 **Goal:** Apply a production sync window; promote one approved change across dev, stage and prod.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 Edit the dev release.yaml to replace Release 1 with Release 2. Commit, push, refresh, sync and verify dev. Stage promotion: copy only the release text change to stage/release.yaml (retain environment-specific text), commit/push, refresh and sync stage. Use a PR for production; merge after review. Before merging production, apply the test deny window:
 ```bash

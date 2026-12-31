@@ -7,7 +7,7 @@ case "$component" in
   controller) target=statefulset/argocd-application-controller ;;
   *) echo "Use repo or controller"; exit 2 ;;
 esac
-context=kind-gitops-senior
+context=k3d-gitops-senior
 original=$(kubectl --context "$context" get "$target" -n argocd -o jsonpath='{.spec.replicas}')
 [[ "$original" =~ ^[1-9][0-9]*$ ]] || { echo "Component is not ready for a fault drill"; exit 1; }
 echo "This will interrupt only the disposable cluster's $target for 30 seconds."

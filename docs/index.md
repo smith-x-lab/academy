@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: Smith X Academy
+  name: SmithX Academy
   text: Build real skills, one course at a time.
   tagline: Learn containers, GitOps, Kubernetes and platform engineering through practical, self-paced learning paths.
   actions:

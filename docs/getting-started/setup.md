@@ -1,6 +1,6 @@
 # Getting started
 
-Smith X Academy is a standalone collection of hands-on technology courses. Each published course has its own learning levels, lessons, runnable labs, knowledge checks and completion tracking.
+SmithX Academy is a standalone collection of hands-on technology courses. Each published course has its own learning levels, lessons, runnable labs, knowledge checks and completion tracking.
 
 1. Browse the [course catalog](/courses/) and choose a published course.
 2. Read the course-specific setup instructions and prerequisites.

@@ -2,7 +2,7 @@
 
 **Goal:** Implement repository and namespace boundaries; write and test narrowly scoped RBAC rules.
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 kubectl patch appproject course-mid -n argocd --type merge --patch-file sessions/15/rbac-project-patch.yaml

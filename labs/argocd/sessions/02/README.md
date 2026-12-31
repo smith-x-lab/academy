@@ -2,11 +2,11 @@
 
 **Goal:** Verify the Kubernetes context; install a pinned release of Argo CD; log in using UI and CLI.
 
-Start from the previous session. See the [root setup](../../README.md).
+Use the `gitops-course` k3d cluster created in [Session 01](../01/README.md). If you do not have it, follow that session's k3d setup before installing Argo CD.
 
 ## Install
 ```bash
-kubectl config use-context kind-gitops-course
+kubectl config use-context k3d-gitops-course
 kubectl get nodes
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION:-v3.5.12}/manifests/install.yaml"

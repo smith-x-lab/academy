@@ -23,21 +23,25 @@ Create the new course cluster, install the same pinned Argo CD release, deploy t
 
 <LabFiles course="argocd" id="09" />
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session; run in the disposable k3d cluster `gitops-mid` (context `k3d-gitops-mid`).
 
 ### Start from Level 1
-If you finished Session 08 and destroyed your cluster, that is expected. Keep your fork and Git history. Merge the instructor's intermediate files into your fork without overwriting your modified apps/demo files. If you are joining at Level 2, fork the combined repository instead. The intermediate/base directory is a clean snapshot of the same Level 1 website; your original files remain intact.
-Use the actual clone URL for REPO_URL. If the course source repository already contains the new files, sync your fork without discarding learner changes. Run all commands from the Argo CD lab directory (labs/argocd). Prerequisites: kind, kubectl, Docker, Git, Bash/WSL, matching v3.5.12 CLI; Helm is optional in Session 13.
+If you deleted your beginner cluster in Session 08, that is expected. Keep your learner repository and Git history. If it lacks the intermediate files, copy them from the instructor's materials without overwriting your work in `apps/demo`. If you are joining at Level 2, follow the [course setup](/courses/argocd/setup) to create your SHA-1 learner repository. `intermediate/base` is a clean snapshot of the Level 1 website.
+
+Run the lab from `labs/argocd`. For k3d installation, see [Session 01](/courses/argocd/beginner/session-01). Helm is optional in Session 13. Set `REPO_URL` to your learner repository's actual HTTPS URL.
 ```bash
 export REPO_URL="https://github.com/YOUR-USER/academy.git"
 export ARGOCD_VERSION=v3.5.12
-kind create cluster --name gitops-mid
+k3d cluster create gitops-mid --wait --timeout 180s
 kubectl config current-context
+```
+Stop unless creation succeeded and the context is `k3d-gitops-mid`.
+```bash
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts -f "https://raw.githubusercontent.com/argoproj/argo-cd/$ARGOCD_VERSION/manifests/install.yaml"
 kubectl get pods -n argocd -w
 ```
-Stop watch when ready. In a separate terminal start `kubectl port-forward -n argocd svc/argocd-server 8080:443`. Use Session 02 instructions to obtain/change the admin password and log in (local insecure TLS only). Then:
+Stop watch when ready. In a separate terminal start `kubectl --context k3d-gitops-mid port-forward -n argocd svc/argocd-server 8080:443`. Use Session 02 instructions to obtain/change the admin password and log in (local insecure TLS only). Then:
 ```bash
 for env in dev stage prod; do kubectl create namespace "mid-$env"; done
 git push origin main
@@ -67,4 +71,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/mid)

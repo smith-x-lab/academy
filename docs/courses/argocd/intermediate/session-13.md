@@ -1,6 +1,6 @@
 ---
 title: "Sources and manifest rendering"
-description: "Render Kustomize and Helm inputs; describe repository credentials, OCI and multi-source ownership."
+description: "Render Kustomize and Helm inputs; explain OCI and multi-source ownership; verify least-privilege access to a private Git source."
 prev: {"text":"12. Hooks, waves and health checks","link":"/courses/argocd/intermediate/session-12"}
 next: {"text":"14. ApplicationSets and app-of-apps","link":"/courses/argocd/intermediate/session-14"}
 ---
@@ -11,7 +11,7 @@ next: {"text":"14. ApplicationSets and app-of-apps","link":"/courses/argocd/inte
 
 ## Learning objectives
 
-Render Kustomize and Helm inputs; describe repository credentials, OCI and multi-source ownership.
+Render Kustomize and Helm inputs; explain OCI and multi-source ownership; verify least-privilege access to a private Git source.
 
 ## Concepts
 
@@ -19,11 +19,11 @@ Argo CD can render plain YAML, Kustomize, Helm and other supported source types.
 
 ## Hands-on lab
 
-Inspect environment overlays, render a small Helm chart locally if Helm is installed, and deploy a multi-source Application with distinct ConfigMaps.
+Render environment overlays, optionally render the Helm chart, and deploy a multi-source Application. Test anonymous denial on a disposable private repository, authenticate with a scoped read-only token, deploy the fixture and clean up.
 
 <LabFiles course="argocd" id="13" />
 
-Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+Start from the previous session. Verify `kubectl config current-context` prints `k3d-gitops-mid` before proceeding.
 
 ```bash
 for env in dev stage prod; do
@@ -37,11 +37,77 @@ argocd app wait mid-shared --health --sync --timeout 300
 argocd app get mid-shared
 kubectl get cm -n mid-dev
 ```
-The multi-source app owns course-notice and course-metadata; neither belongs to gitops-web-dev. Helm chart is an illustrative separate renderer, not deployed. Look up repo credential templates, OCI sources and verified SSH known hosts in the official declarative setup documentation. Compare their trust and authentication needs. Do not connect a real private repo for this exercise.
+The multi-source app owns course-notice and course-metadata; neither belongs to gitops-web-dev. Helm chart is an illustrative separate renderer, not deployed. Look up repo credential templates, OCI sources and verified SSH known hosts in the official declarative setup documentation. Compare their trust and authentication needs.
+
+### Authenticate to a disposable private source
+
+Use only `k3d-gitops-mid` and its Session 09 Argo CD port-forward. Create a **new private SHA-1** GitHub repository (initialize it with a README on `main`), not a private copy of your course repository. Use your normal Git credentials to seed it, not the read-only credential Argo CD will use. If you cannot create a private repo or token, ask the instructor for a separate private fixture repo and a short-lived, scoped read-only credential. If no resource is available, record this checkpoint as not run.
+
+```bash
+# Replace OWNER and repository name; use a plain HTTPS URL, with no credentials.
+export PRIVATE_REPO='OWNER/argocd-private-lab'
+export PRIVATE_URL="https://github.com/${PRIVATE_REPO}.git"
+if [[ "$(kubectl config current-context)" != k3d-gitops-mid ]]; then
+  echo 'Stop: select the disposable k3d-gitops-mid context first.'
+fi
+```
+
+Stop unless the context is correct. For your own repo, from `labs/argocd`:
+
+```bash
+SEED_DIR=$(mktemp -d)
+git clone "$PRIVATE_URL" "$SEED_DIR/fixture"
+git -C "$SEED_DIR/fixture" rev-parse --show-object-format  # continue only if sha1
+mkdir -p "$SEED_DIR/fixture/manifests"
+cp sessions/13/private-fixture.yaml "$SEED_DIR/fixture/manifests/configmap.yaml"
+git -C "$SEED_DIR/fixture" add manifests/configmap.yaml
+git -C "$SEED_DIR/fixture" commit -m 'Add disposable private source fixture'
+git -C "$SEED_DIR/fixture" push origin main
+```
+
+Before adding credentials to Argo CD, verify the fixture isn't anonymously readable. The command must fail with an authentication/not-found response, not a DNS or TLS failure:
+
+```bash
+GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=false \
+  git -c credential.helper= -c http.extraHeader= ls-remote --exit-code "$PRIVATE_URL" refs/heads/main
+```
+
+Create a GitHub **fine-grained** personal access token: choose the fixture's owner as resource owner, select **only** that repository, grant **Contents: Read-only** (plus required read-only Metadata), and choose the shortest expiration available for the exercise. Do not grant write access or use an organization-wide token. Confirm the token is active if the owner requires approval.
+
+In the Argo CD UI at `https://localhost:8080`, open **Settings → Repositories → Connect Repo**, choose HTTPS/Git, enter the exact value of `PRIVATE_URL`, associate it with project `mid-private-lesson` (create the project first as below), and enter the GitHub username and token in the username/password inputs. Do not save a URL-prefix credential template, disable TLS verification, or put the token in commands, files, screenshots, or submissions.
+
+```bash
+# Create the isolated project before connecting the repo in the UI.
+sed '/^---$/,$d' sessions/13/private-source.yaml |
+  sed "s|PRIVATE_REPO_URL|$PRIVATE_URL|g" |
+  kubectl --context k3d-gitops-mid apply -f -
+```
+
+After the repository reports a successful connection in the UI, apply only the Application document and verify that Argo CD can deploy the private fixture:
+
+```bash
+sed -n '/^---$/,$p' sessions/13/private-source.yaml |
+  sed "s|PRIVATE_REPO_URL|$PRIVATE_URL|g" |
+  kubectl --context k3d-gitops-mid apply -f -
+argocd app sync mid-private-lesson
+argocd app wait mid-private-lesson --health --sync --timeout 180
+kubectl --context k3d-gitops-mid -n mid-dev get configmap mid-private-lesson \
+  -o jsonpath='{.data.checkpoint}{"\n"}'
+```
+
+Expected: `private-source-ok`. Save only the anonymous-denial result (redact the repo URL if necessary), app sync status and fixture marker. Then clean up even if deployment failed: delete the Application if created, remove the project-scoped repository connection in **Settings → Repositories**, revoke the token in GitHub (or confirm revocation with the instructor), and remove the project.
+
+```bash
+argocd app delete mid-private-lesson --cascade --yes  # if created
+kubectl --context k3d-gitops-mid -n mid-dev delete configmap mid-private-lesson --ignore-not-found
+kubectl --context k3d-gitops-mid -n argocd delete appproject mid-private-lesson --ignore-not-found
+```
+
+Delete your disposable GitHub repository after revocation; do not delete the instructor's. If you cloned the fixture, verify `SEED_DIR` is the temporary path printed by `printf '%s\n' "$SEED_DIR"`, then remove it with `rm -r -- "$SEED_DIR"`. Keep the course fork, `course-mid`, `gitops-web-dev`, and `mid-shared` unchanged.
 
 ## Evidence and reflection
 
-Provide the rendered environment differences and the multi-source resource tree; explain collision risk.
+Provide rendered environment differences and explain collision risk using the multi-source tree. Provide sanitized proof of anonymous denial, authenticated deployment and credential cleanup, or explain why the private-source checkpoint was not run.
 
 Record the evidence privately; never include credentials, private keys or real backups.
 
@@ -54,4 +120,3 @@ Record the evidence privately; never include credentials, private keys or real b
 ## Further reading
 
 - [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
-- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/mid)

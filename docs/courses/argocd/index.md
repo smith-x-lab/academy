@@ -13,7 +13,7 @@ Deploy applications, build multi-environment delivery workflows and operate a re
 ## Prerequisites
 
 - Basic Kubernetes and Git knowledge
-- Docker-compatible runtime, kind, kubectl and Bash
+- Docker, k3d, kubectl and Bash
 - Matching Argo CD CLI; Python 3 and PyYAML for senior labs
 
 [Course setup](/courses/argocd/setup) · [Start first lesson](/courses/argocd/beginner/session-01)

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: mid-private-lesson
+  namespace: argocd
+spec:
+  sourceRepos:
+    - PRIVATE_REPO_URL
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: mid-dev
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mid-private-lesson
+  namespace: argocd
+spec:
+  project: mid-private-lesson
+  source:
+    repoURL: PRIVATE_REPO_URL
+    targetRevision: main
+    path: manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mid-dev
