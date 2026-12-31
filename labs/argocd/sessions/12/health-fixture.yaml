@@ -1,0 +1,6 @@
+apiVersion: training.example.org/v1
+kind: ReleaseCheck
+metadata:
+  name: demo
+status:
+  ready: true

@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: team-a-preview
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+  - missingkey=error
+  generators:
+  - list:
+      elements:
+      - name: preview
+        path: labs/argocd/senior/tenants/team-a-preview
+        namespace: platform-a-preview
+  template:
+    metadata:
+      name: team-a-{{.name}}
+    spec:
+      project: team-a
+      source:
+        repoURL: REPO_URL_PLACEHOLDER
+        targetRevision: main
+        path: '{{.path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.namespace}}'
+  syncPolicy:
+    preserveResourcesOnDeletion: true

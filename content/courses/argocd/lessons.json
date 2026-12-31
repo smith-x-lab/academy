@@ -1,0 +1,1285 @@
+[
+  {
+    "id": "01",
+    "level": "beginner",
+    "title": "GitOps and Argo CD concepts",
+    "minutes": 60,
+    "objectives": "Distinguish desired state from live state; describe the pull-based reconciliation model; distinguish CI from CD.",
+    "concepts": "When a deployment is launched directly by a CI pipeline, delivery stops when the pipeline exits. GitOps makes the desired configuration a versioned contract and introduces an ongoing reconciliation process. An image build still belongs in CI; Argo CD consumes deployable configuration. The application controller compares desired and observed resources; the repository server prepares manifests; the API server exposes the user interface and API. State comparison and workload health answer different questions.",
+    "lab": "Compare declarative YAML with an intentionally changed live Deployment. Record both replica counts and explain which state would win if a reconciler were enforcing Git.",
+    "evidence": "Show the desired and live replica counts; explain why a plain kubectl apply is not continuous reconciliation.",
+    "questions": [
+      {
+        "question": "Which tool builds the container image in a GitOps workflow?",
+        "options": [
+          "Argo CD application controller",
+          "An AppProject",
+          "A CI build system"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What is desired state?",
+        "options": [
+          "The latest cluster event",
+          "The configuration declared in Git",
+          "The running Pods only"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What component prepares manifests?",
+        "options": [
+          "Repository server",
+          "API server",
+          "Kubernetes Service"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/01"
+  },
+  {
+    "id": "02",
+    "level": "beginner",
+    "title": "Installation and configuration",
+    "minutes": 90,
+    "objectives": "Verify the Kubernetes context; install a pinned release of Argo CD; log in using UI and CLI.",
+    "concepts": "Use a disposable Kubernetes cluster so that learning exercises cannot modify a production environment. Argo CD installs its own custom resource types and controllers. The server, repo server and controller have separate responsibilities, which helps locate problems. A local port-forward exposes the dashboard only on your machine. A self-signed test certificate is acceptable only in this isolated setup; use trusted TLS for real servers.",
+    "lab": "Install Argo CD, inspect Pods and custom resources, then connect the CLI and dashboard. Change the initial admin password and keep it out of submissions.",
+    "evidence": "Provide the client and server version and a screenshot of ready Pods or the empty Applications dashboard. Do not reveal passwords.",
+    "questions": [
+      {
+        "question": "Why check kubectl current-context first?",
+        "options": [
+          "To create a Git commit",
+          "To avoid changing the wrong cluster",
+          "To build an image"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Which Kubernetes resource type represents an Argo CD deployment definition?",
+        "options": [
+          "Application",
+          "Ingress",
+          "ReplicaSet"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is a port-forward useful for here?",
+        "options": [
+          "Publishing a public production endpoint",
+          "Building manifests",
+          "Local access to the Argo CD API and UI"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/02"
+  },
+  {
+    "id": "03",
+    "level": "beginner",
+    "title": "Deploy your first Application",
+    "minutes": 90,
+    "objectives": "Create an Application from a Git source; manually synchronize it; interpret the resource tree and status fields.",
+    "concepts": "An Application links a source repository, a tracked revision and a manifest path to a destination. Initially, creating the definition registers the desired state without deploying workloads when manual sync is selected. Sync applies the intended resources. Health describes whether managed resources are operating successfully; sync status describes whether they match the rendered configuration. A healthy workload may be out of sync, and a failed workload may match Git exactly.",
+    "lab": "Deploy the demo website from your fork. Compare status before and after synchronizing, inspect the tree and open the site through a port-forward.",
+    "evidence": "Provide before and after status, a working website screenshot and the source commit ID.",
+    "questions": [
+      {
+        "question": "What does OutOfSync indicate?",
+        "options": [
+          "Desired and live resources differ",
+          "The application is always down",
+          "Git has been deleted"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is a sync operation?",
+        "options": [
+          "Building a container image",
+          "Creating a GitHub account",
+          "Applying desired resource state"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Can an application be Synced and unhealthy?",
+        "options": [
+          "Only when Argo CD is uninstalled",
+          "Yes, Git may declare a faulty configuration",
+          "No, the two statuses are identical"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/03"
+  },
+  {
+    "id": "04",
+    "level": "beginner",
+    "title": "Declarative Application and Git changes",
+    "minutes": 90,
+    "objectives": "Read an Application manifest; manage its source and destination declaratively; inspect differences before syncing.",
+    "concepts": "An Application is itself a Kubernetes custom resource. Managing its specification in a file allows review and repeatable setup. Keep the Application file outside the workload source directory so Argo CD does not inadvertently deploy its own definition. Use an explicit branch for this learning workflow, and commit workload changes before asking Argo CD to reconcile. A refresh updates comparison; a sync applies changes.",
+    "lab": "Apply the supplied Application template after substituting your fork URL. Commit a change to the website and scale configuration, refresh, inspect the diff and sync.",
+    "evidence": "Provide the Application manifest with non-secret repository URL, Git commit ID and the final replica count.",
+    "questions": [
+      {
+        "question": "Which field identifies the workload directory?",
+        "options": [
+          "spec.destination.namespace",
+          "metadata.name",
+          "spec.source.path"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does a refresh do?",
+        "options": [
+          "Deletes the Application",
+          "Requests another comparison",
+          "Always applies all manifests"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Why keep Application YAML outside the workload directory?",
+        "options": [
+          "To avoid deploying the Application definition as a workload",
+          "To prevent commits",
+          "To disable the Kubernetes API"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/04"
+  },
+  {
+    "id": "05",
+    "level": "beginner",
+    "title": "Automated synchronization and drift",
+    "minutes": 90,
+    "objectives": "Enable automated sync; demonstrate self-healing; distinguish pruning from synchronization.",
+    "concepts": "Automated sync makes approved Git changes eligible for application without a manual click. Self-healing additionally corrects unsupported live edits that diverge from Git. Pruning allows removal of tracked resources no longer declared in Git. It is a deletion capability, so use a harmless disposable resource for the first test. Review configuration changes before merging and avoid enabling destructive automation blindly in real environments.",
+    "lab": "Enable auto-sync, commit a new replica target, deliberately scale the live Deployment, and observe convergence. Remove the disposable ConfigMap from Git to observe pruning.",
+    "evidence": "Submit the Git revision, evidence of replica recovery, and verification that only the disposable ConfigMap was removed.",
+    "questions": [
+      {
+        "question": "Which setting repairs manual live changes?",
+        "options": [
+          "targetRevision",
+          "selfHeal",
+          "prune"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Which setting removes resources dropped from Git?",
+        "options": [
+          "prune",
+          "selfHeal",
+          "repoURL"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Where should approved deployment changes originate?",
+        "options": [
+          "Repeated manual kubectl edits",
+          "Argo CD logs",
+          "Git commits"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/05"
+  },
+  {
+    "id": "06",
+    "level": "beginner",
+    "title": "Rollback and recovery",
+    "minutes": 90,
+    "objectives": "Interpret deployment history; distinguish a temporary rollback from a Git revert; recover from an image failure.",
+    "concepts": "GitOps can deploy an incorrect configuration just as reliably as a correct one. Deployment history identifies previously applied revisions; Kubernetes events reveal workload failures. A temporary history rollback moves the cluster to a prior revision, but the tracked branch still points at the faulty change. Reverting the offending commit creates an auditable desired-state correction. In this beginner lab use manual sync when demonstrating a history rollback; then fix Git permanently.",
+    "lab": "Create a commit with a nonexistent image tag, observe failed rollout symptoms, inspect history, perform a temporary rollback and revert the bad commit.",
+    "evidence": "Submit the faulty and revert commit IDs, one diagnostic event and recovered health and sync status.",
+    "questions": [
+      {
+        "question": "What should you inspect for an unavailable image?",
+        "options": [
+          "Pod events",
+          "Only GitHub stars",
+          "AppProject name"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Why is history rollback alone insufficient?",
+        "options": [
+          "Rollback deletes all Git history",
+          "Rollback permanently fixes Git",
+          "The tracked Git revision still declares the faulty state"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What maintains an auditable recovery?",
+        "options": [
+          "Editing the running Pod",
+          "A Git revert commit",
+          "Deleting the repository"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/06"
+  },
+  {
+    "id": "07",
+    "level": "beginner",
+    "title": "Repositories and AppProjects",
+    "minutes": 90,
+    "objectives": "Connect a private Git source securely; restrict allowed source and destination; diagnose an invalid project request.",
+    "concepts": "Repository credentials grant read access to private source files. Store credentials in Argo CD rather than committing a token in a manifest. Use a separate disposable private repository and a read-only credential limited to that repository. An AppProject defines acceptable sources, destination namespaces and resource policies; the default project is intentionally broad. Project restrictions are distinct from user RBAC and should be tailored to team boundaries.",
+    "lab": "Apply an AppProject allowing only your fork and the demo namespace. Move the Application into the project. Demonstrate rejection of a wrong destination using local validation and connect a separate private test repository if available.",
+    "evidence": "Provide a sanitized project manifest, evidence of the allowed application and rejection message. Never submit credentials.",
+    "questions": [
+      {
+        "question": "Where should a private repository token be stored?",
+        "options": [
+          "A public Git YAML file",
+          "A public screenshot",
+          "Argo CD repository credentials"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What can an AppProject restrict?",
+        "options": [
+          "Git commit hashes",
+          "Allowed source repositories and destinations",
+          "The learner browser theme"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What permission should a lab repository credential have?",
+        "options": [
+          "Read access to the necessary repository only",
+          "Full organization administration",
+          "No expiration and full scopes"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/07"
+  },
+  {
+    "id": "08",
+    "level": "beginner",
+    "title": "Troubleshooting and final project",
+    "minutes": 120,
+    "objectives": "Diagnose comparison vs workload failures; recover an incorrect Git path; demonstrate an end-to-end GitOps release.",
+    "concepts": "Start troubleshooting by asking whether Argo CD can fetch and render the target, apply it, and assess deployed resources. Repository or manifest errors often show as comparison conditions; inspect the repo server. Apply or reconciliation issues may require the application controller. Workload failures require Kubernetes events and logs. A refresh is useful after a corrected Git change; hard refresh can invalidate stale rendered manifests. Keep the diagnosis anchored in observable evidence rather than repeatedly forcing sync.",
+    "lab": "Exercise a wrong manifest path, restore the path, then complete an independent release changing the site content and number of replicas. Verify self-healing and collect evidence before cleanup.",
+    "evidence": "Submit repository URL, final commit, synced/healthy screenshot, drift evidence, and a brief incident report explaining symptom, cause and fix.",
+    "questions": [
+      {
+        "question": "Where should you investigate a manifest generation failure?",
+        "options": [
+          "Docker Desktop wallpaper",
+          "Application conditions and repository server logs",
+          "Only the browser cache"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What does hard refresh additionally invalidate?",
+        "options": [
+          "Cached generated manifests",
+          "All Git commit history",
+          "The cluster namespace"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Which evidence proves a successful release?",
+        "options": [
+          "A Git commit alone",
+          "A screenshot of a login page",
+          "Correct Git revision, synced and healthy status, and workload verification"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/08"
+  },
+  {
+    "id": "09",
+    "level": "intermediate",
+    "title": "Reconciliation architecture",
+    "minutes": 60,
+    "objectives": "Re-establish the beginner application in a new lab cluster; trace a commit through rendering, comparison and sync.",
+    "concepts": "Git commits, manifest rendering, live-resource watches and synchronization are separate steps. A revision can be fetched without being deployed. Repository server errors stop manifest generation; controller errors affect comparison and operations. A hard refresh is useful for invalidating a cached render, not as a substitute for diagnosing failures. A disposable cluster makes the previous course cleanup harmless.",
+    "lab": "Create the new course cluster, install the same pinned Argo CD release, deploy the development overlay and inspect a refresh.",
+    "evidence": "Submit architecture notes, the deployed revision, ready Pods and status evidence.",
+    "questions": [
+      {
+        "question": "Which component renders desired manifests?",
+        "options": [
+          "Redis",
+          "ApplicationSet generator",
+          "Repository server"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does hard refresh invalidate?",
+        "options": [
+          "Cached manifests",
+          "Git history",
+          "Kubernetes namespaces"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What does the operation phase describe?",
+        "options": [
+          "The source repository URL",
+          "Result of a sync operation",
+          "Current replica count only"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/09"
+  },
+  {
+    "id": "10",
+    "level": "intermediate",
+    "title": "Diffing and resource ownership",
+    "minutes": 90,
+    "objectives": "Separate expected controller-managed fields from real drift; examine resource tracking and orphan warnings.",
+    "concepts": "A Deployment may be legitimately modified by an autoscaler, while Git continues to declare a replica count. Treat such ownership decisions narrowly: ignore the exact field on the exact workload, and preserve the field on sync when appropriate. Server-side diff uses the API server to simulate applying existing resources; it differs from server-side apply during an actual sync. Tracking identifies the owning Application, and orphan warnings report unmanaged resources rather than deleting them.",
+    "lab": "Simulate an external scaling controller by hand, ignore only replicas, test preservation on sync, inspect annotations and orphan warnings, then restore ownership to Git.",
+    "evidence": "Provide before/after diff, tracking ID and evidence that orphan monitoring does not delete the test resource.",
+    "questions": [
+      {
+        "question": "What makes ignored fields survive sync?",
+        "options": [
+          "CreateNamespace=true",
+          "RespectIgnoreDifferences=true",
+          "PruneLast=true"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What does a tracking annotation identify?",
+        "options": [
+          "Image vulnerability severity",
+          "A GitHub username",
+          "Application ownership of a resource"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does orphan monitoring do?",
+        "options": [
+          "Reports unmanaged resources",
+          "Deletes every unmanaged resource",
+          "Disables sync"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/10"
+  },
+  {
+    "id": "11",
+    "level": "intermediate",
+    "title": "Advanced sync strategies",
+    "minutes": 90,
+    "objectives": "Configure bounded retries, automated reconciliation and approval-based pruning.",
+    "concepts": "Automation has independent controls for applying Git changes, repairing live drift and deleting removed resources. Retries should have a bounded backoff. Protect critical resources from automatic deletion and avoid replacing stateful objects without an explicit plan. ApplyOutOfSyncOnly can reduce unnecessary writes but selective sync skips hooks; do not enable it for the following hook lab. Keep allowEmpty disabled as protection against an empty rendered source.",
+    "lab": "Add a harmless ConfigMap with prune confirmation, remove it from the overlay and verify it is retained until an explicit approval.",
+    "evidence": "Submit the sync-policy YAML, proof the ConfigMap remains pending approval and proof it was removed after approval.",
+    "questions": [
+      {
+        "question": "Which option protects an individual deletion until approved?",
+        "options": [
+          "Prune=confirm",
+          "ServerSideDiff=true",
+          "CreateNamespace=true"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Why bound retry counts?",
+        "options": [
+          "Disable Git history",
+          "Avoid endless repeated failing operations",
+          "Force all namespaces to be deleted"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Which option controls empty desired state?",
+        "options": [
+          "project",
+          "targetRevision",
+          "allowEmpty"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/11"
+  },
+  {
+    "id": "12",
+    "level": "intermediate",
+    "title": "Hooks, waves and health checks",
+    "minutes": 90,
+    "objectives": "Order deployments using hook phases and waves; test a health-check function without applying a CRD.",
+    "concepts": "Hooks run around the normal sync. PreSync can verify prerequisites; PostSync can test a healthy deployment. A failed gate should halt the intended rollout or mark its operation unsuccessful. Waves order resources within a phase; they do not override the order of phases. Declare cleanup rules for recurring Jobs. Argo CD uses built-in health checks for common resources and Lua for additional kinds; distinguish successful sync from healthy runtime.",
+    "lab": "Add a preflight Job, a wave for website content and a PostSync HTTP check. Test an offline custom health function on a fixture.",
+    "evidence": "Submit hook history, wave annotations and the custom health test result or reason for unavailable CLI.",
+    "questions": [
+      {
+        "question": "Which hook runs after healthy synchronization?",
+        "options": [
+          "PreSync",
+          "Skip",
+          "PostSync"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What orders resources inside a sync phase?",
+        "options": [
+          "Sync waves",
+          "GitHub issue numbers",
+          "Namespace age"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Which language is used by custom health checks?",
+        "options": [
+          "CSS",
+          "Lua",
+          "SQL"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/12"
+  },
+  {
+    "id": "13",
+    "level": "intermediate",
+    "title": "Sources and manifest rendering",
+    "minutes": 90,
+    "objectives": "Render Kustomize and Helm inputs; describe repository credentials, OCI and multi-source ownership.",
+    "concepts": "Argo CD can render plain YAML, Kustomize, Helm and other supported source types. Helm rendering does not imply a Helm release record. Multiple sources are rendered independently and combined; collisions on resource identity can override one source, so prefer distinct responsibilities rather than accidental ordering. Keep repository credentials read-only and use HTTPS trust or verified SSH host keys. Credential templates are useful for controlled URL prefixes, not arbitrary sources.",
+    "lab": "Inspect environment overlays, render a small Helm chart locally if Helm is installed, and deploy a multi-source Application with distinct ConfigMaps.",
+    "evidence": "Provide the rendered environment differences and the multi-source resource tree; explain collision risk.",
+    "questions": [
+      {
+        "question": "What does Kustomize provide?",
+        "options": [
+          "A replacement for Kubernetes",
+          "Environment-specific changes to a shared base",
+          "A Git credential vault"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What does Argo CD do with multiple sources?",
+        "options": [
+          "Builds container images",
+          "Registers more clusters automatically",
+          "Renders and combines their resources"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Does Argo CD rendering a chart necessarily create a Helm release?",
+        "options": [
+          "No",
+          "Yes, always",
+          "Only for private Git"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/13",
+    "sharedPaths": [
+      "intermediate/"
+    ]
+  },
+  {
+    "id": "14",
+    "level": "intermediate",
+    "title": "ApplicationSets and app-of-apps",
+    "minutes": 90,
+    "objectives": "Generate Applications with a list generator; distinguish generated specs from hand-maintained apps.",
+    "concepts": "A generated set is appropriate when multiple targets share a repeatable pattern. Parameters drive the Application name and paths. Strict template evaluation catches missing parameters. Edit the generator or template instead of manually changing generated Application specs. App-of-apps is an alternative for a curated bootstrap hierarchy; its root can have broad privileges and must be reviewed carefully. Generator changes can remove Applications; preserving workloads on deletion is not the same as preventing Application deletion.",
+    "lab": "Generate staging and production Applications from the overlays; manually synchronize both, inspect their namespace and replica count.",
+    "evidence": "Submit ApplicationSet file, generated app names, namespace and replica counts, and explanation of deletion protection.",
+    "questions": [
+      {
+        "question": "What should you edit for a generated Application spec?",
+        "options": [
+          "ApplicationSet template",
+          "Only the generated Application",
+          "Repository token"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What does missingkey=error do?",
+        "options": [
+          "Scales replicas",
+          "Fails template evaluation for absent keys",
+          "Enables insecure TLS"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What does preserveResourcesOnDeletion protect?",
+        "options": [
+          "All Application records forever",
+          "Git branch protection",
+          "Managed workloads upon generated app deletion"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/14"
+  },
+  {
+    "id": "15",
+    "level": "intermediate",
+    "title": "Projects, RBAC and access control",
+    "minutes": 90,
+    "objectives": "Implement repository and namespace boundaries; write and test narrowly scoped RBAC rules.",
+    "concepts": "AppProjects constrain permitted repositories, destinations and resource types, but are not a replacement for Kubernetes authorization. RBAC rules answer which authenticated identities can perform Argo CD actions. Test both allowed and denied cases, and keep default permissions minimal. Production SSO maps verified identity-provider groups to roles; impersonation can further limit Kubernetes operations using a destination service account. Neither is configured on a shared server in this lab.",
+    "lab": "Add a project release-reviewer role, test an offline global policy example, and attempt an app targeting a forbidden namespace.",
+    "evidence": "Provide sanitized RBAC policy and a positive/negative authorization matrix.",
+    "questions": [
+      {
+        "question": "What restricts a permitted deployment destination?",
+        "options": [
+          "Git commit title",
+          "Health check",
+          "AppProject"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should an authorization test include?",
+        "options": [
+          "Allowed and denied operations",
+          "Only admin success",
+          "No identity"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is the purpose of SSO group mapping?",
+        "options": [
+          "Render Helm charts",
+          "Assign privileges using verified identity groups",
+          "Publish secrets"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/15"
+  },
+  {
+    "id": "16",
+    "level": "intermediate",
+    "title": "Secrets and source integrity",
+    "minutes": 90,
+    "objectives": "Keep secret values outside Git and rendered output; explain signature enforcement and hydration.",
+    "concepts": "Keep sensitive values at the destination, with the Git declaration pointing to a reference. Real teams often use External Secrets, Sealed Secrets or an equivalent controller and external store. Kubernetes Secret base64 is not encryption. Signature verification can constrain trusted source revisions. Hydration generates reviewable YAML into a separate branch; actual use requires carefully scoped write access and supported install components. The design-only examples are intentionally not enabled.",
+    "lab": "Create a dummy runtime Secret outside Git, reference its key from the development Deployment, verify the rollout without reading the value, then remove the reference and Secret.",
+    "evidence": "Submit the reference YAML, non-secret verification and a proposed trust/secret architecture; no token or Secret contents.",
+    "questions": [
+      {
+        "question": "Where should secret values be materialized?",
+        "options": [
+          "Public build logs",
+          "Destination cluster via approved secret tooling",
+          "Plaintext Git"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What can source integrity policies verify?",
+        "options": [
+          "Pod CPU consumption",
+          "Service port availability",
+          "Trust of Git revisions"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does hydration make available for review?",
+        "options": [
+          "Rendered deployment manifests",
+          "Secret values",
+          "Container runtime credentials"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/16"
+  },
+  {
+    "id": "17",
+    "level": "intermediate",
+    "title": "Change control and promotion",
+    "minutes": 90,
+    "objectives": "Apply a production sync window; promote one approved change across dev, stage and prod.",
+    "concepts": "Promotion is a change to desired state for the next environment, not a manual copy of running objects. Use pull requests and approvals on important branches. A deny window can temporarily block synchronization despite an approved revision; it is a scheduling guard, not a replacement for reviewing changes. An emergency override needs explicit policy and audit. The three namespaces are simulated environments, not a production security boundary.",
+    "lab": "Promote a content release one environment at a time, demonstrate production deny window, remove the lab window and verify the approved release.",
+    "evidence": "Provide commits for each environment, blocked sync evidence and final verification.",
+    "questions": [
+      {
+        "question": "What should promotion change?",
+        "options": [
+          "Desired state for the next environment",
+          "Only a running Pod",
+          "Admin credentials"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What does a deny window restrict?",
+        "options": [
+          "How images are built",
+          "When matching apps may sync",
+          "Who can create Git branches"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What is important before production promotion?",
+        "options": [
+          "Deleting staging",
+          "Disabling TLS",
+          "Review and approval"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/17"
+  },
+  {
+    "id": "18",
+    "level": "intermediate",
+    "title": "CI/CD integration",
+    "minutes": 90,
+    "objectives": "Validate manifests on a pull request; separate CI checks from cluster reconciliation.",
+    "concepts": "CI can render overlays, lint them, scan dependencies, run tests and validate expected changes before merge. Argo CD handles delivery separately. The supplied check only proves Kustomize renders non-empty output; schema, policy and admission validation need additional gates. A read-only workflow need not have cluster credentials. In a real application, build once and promote the same immutable image digest between environments.",
+    "lab": "Run the local validation script, add the GitHub Actions workflow, create a branch and pull request, and observe the check before merge.",
+    "evidence": "Submit PR URL or offline output, validation result and proposed next gates.",
+    "questions": [
+      {
+        "question": "What does the supplied CI workflow need?",
+        "options": [
+          "Cluster admin rights",
+          "A production password",
+          "Read access to repository files"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does rendering alone prove?",
+        "options": [
+          "The manifest inputs can be rendered",
+          "All live policies will admit resources",
+          "The workload is healthy"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What should an immutable image promotion reuse?",
+        "options": [
+          "A new admin token",
+          "The same image digest",
+          "A floating latest tag"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/18"
+  },
+  {
+    "id": "19",
+    "level": "intermediate",
+    "title": "Observability, performance and maintenance",
+    "minutes": 90,
+    "objectives": "Inspect component logs and metrics; formulate a safe upgrade and backup plan.",
+    "concepts": "Start from the failing stage: Git fetching and rendering, comparison, sync or workload health. Review queue pressure, reconciliation latency, repository-server saturation and cluster-cache footprint before increasing concurrency. Metrics and notifications help identify systematic problems. Upgrades need release notes, tested backups, protected secret handling, a matching CLI and a staged validation plan. A backup can contain sensitive credentials; never upload it as learning evidence.",
+    "lab": "Inspect metrics and logs, diagnose an invalid path or render failure, create a private backup and prepare an upgrade runbook.",
+    "evidence": "Submit non-sensitive metrics observations, log excerpts, a recovery explanation and a runbook; do not submit the backup.",
+    "questions": [
+      {
+        "question": "What should be checked before increasing processor concurrency?",
+        "options": [
+          "Pod font size",
+          "Actual bottlenecks and downstream capacity",
+          "GitHub star count"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Why protect an Argo CD backup?",
+        "options": [
+          "It is always public",
+          "It contains only documentation",
+          "It may contain credentials and secrets"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should precede a minor upgrade?",
+        "options": [
+          "Read relevant upgrade guides and rehearse",
+          "Change only a random image tag",
+          "Delete all Applications"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/19"
+  },
+  {
+    "id": "20",
+    "level": "intermediate",
+    "title": "Final project: multi-environment GitOps platform",
+    "minutes": 120,
+    "objectives": "Integrate environment overlays, generated applications, security boundaries and controlled release processes.",
+    "concepts": "An effective GitOps system combines clear source ownership, rendered desired state, policy controls, automated reconciliation and measurable operational outcomes. A strong capstone demonstrates the same approved configuration through multiple environments, shows that unsafe operations are blocked, and documents how to diagnose and recover from an incident. Choose a design that can be defended, not simply a green dashboard.",
+    "lab": "Deliver a reviewed release through three environments, demonstrate policy and recovery, and document an operational checklist.",
+    "evidence": "Submit repo/PR links, release evidence, architecture diagram, authorization matrix, incident and maintenance runbook.",
+    "questions": [
+      {
+        "question": "What demonstrates successful delivery?",
+        "options": [
+          "Approved revision plus health, sync and runtime evidence",
+          "A working GitHub login",
+          "A screenshot of a repository alone"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is a good promotion design?",
+        "options": [
+          "Manual edits to all Pods",
+          "One reviewed change moving through explicit environments",
+          "Different untracked changes in every cluster"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What does a runbook need?",
+        "options": [
+          "Credentials in plaintext",
+          "Only screenshots",
+          "Symptoms, checks, recovery and ownership"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/20"
+  },
+  {
+    "id": "21",
+    "level": "senior",
+    "title": "Enterprise GitOps architecture",
+    "minutes": 120,
+    "objectives": "Design a control-plane topology and bootstrap two logically isolated teams.",
+    "concepts": "Platform ownership introduces shared failure domains and distinct responsibilities. Separate the source of desired state, the renderer, the controller and the workload data plane. Compare a central hub, per-team control planes and regional hubs. The single local instance used here models two teams through logical namespace and project boundaries; a production design may need independent credentials and clusters. The website extends the intermediate Kustomize base.",
+    "lab": "Start a clean senior cluster, deploy two tenant Applications, compare project permissions and record an architectural decision.",
+    "evidence": "Submit a topology diagram, tenant Applications and short architecture decision record (ADR).",
+    "questions": [
+      {
+        "question": "What is durable Argo CD state primarily stored in?",
+        "options": [
+          "Redis cache only",
+          "Browser session storage",
+          "Kubernetes objects and Git desired state"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does a central hub trade for operational simplicity?",
+        "options": [
+          "A larger shared failure domain",
+          "No credentials",
+          "No need to monitor"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is the lab namespace model?",
+        "options": [
+          "A substitute for all Kubernetes RBAC",
+          "Logical simulation on one cluster",
+          "Physical isolation across production regions"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/21"
+  },
+  {
+    "id": "22",
+    "level": "senior",
+    "title": "High availability and failure modes",
+    "minutes": 120,
+    "objectives": "Classify control-plane outages and demonstrate recovery without destroying workloads.",
+    "concepts": "Delivery availability differs from workload availability. Interruption of rendering stops new desired-state evaluation; interruption of reconciliation delays sync and self-heal; interruption of API access affects operators. Existing healthy workloads may continue serving, although other dependencies can fail. Cache loss is normally recoverable, unlike durable-state loss. High availability also requires failure-domain placement and adequate dependent services.",
+    "lab": "Execute bounded repo-server and controller fault drills on the disposable cluster, observe workload readiness, then restore replica counts.",
+    "evidence": "Submit an impact matrix, before/during/after evidence and a short incident update.",
+    "questions": [
+      {
+        "question": "What can continue during a controller pause?",
+        "options": [
+          "Self-healing operations",
+          "Previously running healthy workloads",
+          "Fresh automated reconciliation"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What fails directly when repo-server cannot render?",
+        "options": [
+          "All existing containers immediately",
+          "Git commit history",
+          "New desired-state generation"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should be rehearsed for self-management failure?",
+        "options": [
+          "Out-of-band restoration",
+          "Deleting every workload",
+          "Disabling authentication"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/22"
+  },
+  {
+    "id": "23",
+    "level": "senior",
+    "title": "Scaling and performance",
+    "minutes": 120,
+    "objectives": "Measure bottlenecks, model capacity and compare safe tuning choices.",
+    "concepts": "Rendering can consume significant CPU and memory; the controller must track live objects. Distinguish steady request rate from commit bursts and cache misses. Cluster sharding distributes cluster-level work, so it cannot split one unusually large cluster by namespace. Define an experiment, measure a baseline, change one variable and compare. Path-scoped invalidation must include every dependency.",
+    "lab": "Inspect metrics and logs, annotate the app dependency paths, model render capacity, test bounded repo-server parallelism and restore the original setting.",
+    "evidence": "Submit a before/after measurement, capacity assumptions and a scaling decision.",
+    "questions": [
+      {
+        "question": "What should happen before tuning concurrency?",
+        "options": [
+          "Measure the bottleneck",
+          "Raise every timeout",
+          "Add replicas blindly"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is an important limit of cluster sharding?",
+        "options": [
+          "It replaces caching",
+          "One cluster is not split into namespace shards",
+          "It only supports Helm"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Why list all dependent paths?",
+        "options": [
+          "Delete unrelated files",
+          "Disable Git review",
+          "Avoid missing relevant manifest changes"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/23"
+  },
+  {
+    "id": "24",
+    "level": "senior",
+    "title": "Security and trust model",
+    "minutes": 120,
+    "objectives": "Separate Argo CD caller authorization, project restrictions and Kubernetes permissions.",
+    "concepts": "Write access to a tracked, automatically deployed branch is powerful; treat review and branch protection as deployment controls. Limit actor permissions and identity lifetimes, and minimize ability to reach destination clusters. AppProjects are not enough on their own: validate Kubernetes RBAC and, where supported and configured, sync impersonation. Repo-server renders untrusted input, so restrict network egress and plugin capabilities. Test negative cases without modifying production authentication.",
+    "lab": "Test offline Argo CD RBAC and a scoped Kubernetes service account using impersonated authorization checks. Design real sync impersonation but do not enable it.",
+    "evidence": "Submit an allow/deny matrix and threat model with credentials, actors and mitigations.",
+    "questions": [
+      {
+        "question": "Why protect watched Git branches?",
+        "options": [
+          "They contain only README files",
+          "They replace SSO",
+          "Writes may cause deployment"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What does Kubernetes RBAC constrain?",
+        "options": [
+          "API permissions of an identity",
+          "Git commit format",
+          "Prometheus retention"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What should an authorization matrix include?",
+        "options": [
+          "Secret values",
+          "Both allowed and denied operations",
+          "Only administrative access"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/24"
+  },
+  {
+    "id": "25",
+    "level": "senior",
+    "title": "Secrets and software supply chain",
+    "minutes": 120,
+    "objectives": "Design provenance gates and demonstrate scoped image admission.",
+    "concepts": "Trust must span the distributed CLI, Git revision, rendered configuration and workload image. Immutable digests identify content but do not certify origin. Signature and attestation verification need trusted identities and separate policy enforcement. Prefer destination-side secret resolution and short-lived scoped credentials; render-time plaintext may enter caches and logs. Admission applies to requests regardless of delivery tool.",
+    "lab": "Run a scoped digest syntax policy against dry-run Pod requests; design signed-source, release-verification and secret rotation controls.",
+    "evidence": "Submit accepted/rejected requests and a chain-of-trust review; never submit real secrets.",
+    "questions": [
+      {
+        "question": "What does a digest pin alone prove?",
+        "options": [
+          "A malware-free image",
+          "A content identifier, not trusted authorship",
+          "A verified signature"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Where should secret values be resolved?",
+        "options": [
+          "Plaintext in rendered Git artifacts",
+          "CI logs",
+          "Approved destination-side tooling"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should enforce a required image signature?",
+        "options": [
+          "Admission verification policy",
+          "The Git commit message alone",
+          "Argo CD health badge"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/25"
+  },
+  {
+    "id": "26",
+    "level": "senior",
+    "title": "Multi-tenancy and onboarding",
+    "minutes": 120,
+    "objectives": "Extend one tenant with a bounded ApplicationSet while protecting other tenants.",
+    "concepts": "A team project restricts destinations and sources, and RBAC controls callers. Generator templates multiply privileges, so keep projects fixed and inputs bounded. Avoid letting a tenant supply an arbitrary project or resource destination. Workload preservation after Application deletion is different from preventing Application deletion. Hard isolation may require separate instances and credentials; the lab uses a shared public fork.",
+    "lab": "Add a preview namespace, explicitly authorize it, create a small ApplicationSet, and test a forbidden destination.",
+    "evidence": "Submit generator output, project scope, negative case and isolation trade-off.",
+    "questions": [
+      {
+        "question": "Why fix project names in tenant generators?",
+        "options": [
+          "Prevent unintended privilege expansion",
+          "Remove all namespace checks",
+          "Increase image size"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What does preserveResourcesOnDeletion cover?",
+        "options": [
+          "Branch protection",
+          "Workloads on generated app deletion",
+          "All future Application records"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What may strong tenant isolation require?",
+        "options": [
+          "Only a different UI theme",
+          "A globally privileged project",
+          "Independent credentials and control planes"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/26"
+  },
+  {
+    "id": "27",
+    "level": "senior",
+    "title": "Governance and change control",
+    "minutes": 120,
+    "objectives": "Protect critical resources and enforce a scoped change freeze with a documented exception process.",
+    "concepts": "Deployment governance combines prevention, approval and recovery. Automated pruning can be useful for ordinary objects but risky for durable data. A deny window restricts timing; it cannot replace approval. Emergency procedures should establish incident ownership, short-lived authorization, documented exceptions and post-incident reconciliation. Never perform a destructive test against actual stateful resources.",
+    "lab": "Protect a harmless ConfigMap, test a scoped freeze on team B and document a break-glass tabletop without bypassing policy.",
+    "evidence": "Submit protected resource evidence, freeze denial, release record and emergency change workflow.",
+    "questions": [
+      {
+        "question": "What is a sync window primarily for?",
+        "options": [
+          "Authenticating Git users",
+          "Encrypting secrets",
+          "Controlling deployment timing"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should a break-glass workflow include?",
+        "options": [
+          "Explicit approval, audit and expiry",
+          "Permanent broad access",
+          "No documentation"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "How should a Git-managed defect usually be corrected?",
+        "options": [
+          "Deleting source history",
+          "Reviewed source correction or revert",
+          "Permanent manual edits"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/27"
+  },
+  {
+    "id": "28",
+    "level": "senior",
+    "title": "Observability, SLOs and cost",
+    "minutes": 120,
+    "objectives": "Build evidence-based indicators and reason about operational costs.",
+    "concepts": "Differentiate service-level indicators from component signals. Merge-to-healthy latency and desired-state freshness reflect customer experience, while queue length, render errors and CPU reveal causes. Alert with ownership and a response action, avoiding noisy one-off conditions. Cost is driven by resources, storage and network/provider traffic. Treat illustrative models as estimates and validate actual metrics in the version deployed.",
+    "lab": "Inspect exported metrics, write PromQL alert designs, compute budget scenarios and define a platform service objective.",
+    "evidence": "Submit metric observations, one actionable alert and SLO/cost assumptions.",
+    "questions": [
+      {
+        "question": "Which is tenant-facing?",
+        "options": [
+          "GitHub repository stars",
+          "Time from approved merge to verified healthy deployment",
+          "Pod name length"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Why validate metrics after upgrades?",
+        "options": [
+          "Metrics never change",
+          "Alerts are irrelevant",
+          "Names, labels or semantics may change"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should an alert include?",
+        "options": [
+          "A symptom, owner and actionable response",
+          "A password",
+          "An unbounded query"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/28"
+  },
+  {
+    "id": "29",
+    "level": "senior",
+    "title": "Upgrades and migrations",
+    "minutes": 120,
+    "objectives": "Rehearse a safe installation change and adopt an existing workload without prune.",
+    "concepts": "Treat deployment control-plane upgrades as high-impact changes. Read every intervening upgrade guide; compare signed releases and maintain customizations declaratively. A dry-run detects some admission issues but is not a real upgrade. Adoption should start with observation and review, not immediate pruning. A successful migration is measured by ownership, correct reconciliation and preserved services.",
+    "lab": "Dry-run the pinned install manifest and adopt an existing unmanaged web app manually into a separate project. Write a staged upgrade record.",
+    "evidence": "Submit dry-run output, tracking evidence, adoption diff and upgrade/rollback checklist.",
+    "questions": [
+      {
+        "question": "What should precede an actual minor upgrade?",
+        "options": [
+          "Rehearsal and supported upgrade-path review",
+          "Only image tag replacement",
+          "Deleting namespaces"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Why disable prune at initial adoption?",
+        "options": [
+          "Change cluster credentials",
+          "Avoid accidental removal while verifying ownership",
+          "Disable all source rendering"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What does a server-side dry run not prove?",
+        "options": [
+          "API request validation",
+          "Basic manifest admission",
+          "Actual upgraded runtime behavior"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/29"
+  },
+  {
+    "id": "30",
+    "level": "senior",
+    "title": "Disaster recovery and incident response",
+    "minutes": 120,
+    "objectives": "Rehearse backup and restore on an isolated management cluster.",
+    "concepts": "A GitOps recovery plan separates desired configuration from sensitive management state and workload data. An Argo CD export may include credentials or signing material; protect it like a secret. Restoration must verify cluster scope and policy before re-enabling delivery. A restore drill measures observed recovery time and recoverable state, not merely backup existence. Out-of-band access is essential when the deployment tool fails.",
+    "lab": "Export the lab control plane, optionally restore into a separate clean kind cluster, verify tenant policy and perform a controlled sync. Use Git bootstrap as a lower-resource fallback and state which method was tested.",
+    "evidence": "Submit recovery timeline, restored revision and gaps; never submit backups, tokens or passwords.",
+    "questions": [
+      {
+        "question": "What should be protected in an Argo CD export?",
+        "options": [
+          "Only whitespace",
+          "Browser cookies alone",
+          "Potential credentials and configuration"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What must be checked before syncing a restored instance?",
+        "options": [
+          "Correct destinations and authorization",
+          "Only dashboard color",
+          "GitHub stars"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What is not covered by an Argo CD configuration export?",
+        "options": [
+          "Application definitions",
+          "Application persistent data backup",
+          "Project configuration"
+        ],
+        "answer": 1
+      }
+    ],
+    "labPath": "sessions/30"
+  },
+  {
+    "id": "31",
+    "level": "senior",
+    "title": "GitOps as a platform service",
+    "minutes": 120,
+    "objectives": "Define a service contract and automate mechanical review checks.",
+    "concepts": "A platform succeeds when teams can reliably use it with minimal bespoke interaction. Identify onboarding, version support, responsibilities, operational objectives and escalation. Automate mechanical checks but retain human judgment for architecture and risk. Argo CD delivers desired Kubernetes resources; CI constructs images, infrastructure tools build clusters, secret tools materialize secrets and rollout controllers can manage progressive traffic.",
+    "lab": "Draft the platform contract, exercise positive and negative checks, and prepare a pull-request template. Map platform ownership and onboarding time.",
+    "evidence": "Submit contract, review evidence, onboarding checklist and boundaries of responsibility.",
+    "questions": [
+      {
+        "question": "What belongs outside Argo CD itself?",
+        "options": [
+          "Application sync status",
+          "Image builds and cloud provisioning",
+          "Desired-resource reconciliation"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What is a mechanical review check useful for?",
+        "options": [
+          "Replacing every human decision",
+          "Proving a secure platform",
+          "Flagging obvious policy violations"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should a service contract specify?",
+        "options": [
+          "Supported workflows and measurable commitments",
+          "Production credentials",
+          "Only a logo"
+        ],
+        "answer": 0
+      }
+    ],
+    "labPath": "sessions/31"
+  },
+  {
+    "id": "32",
+    "level": "senior",
+    "title": "Enterprise platform capstone",
+    "minutes": 120,
+    "objectives": "Integrate tenant controls, release governance, observability and recovery procedures.",
+    "concepts": "A platform engineering capstone should connect each architectural decision to a measurable failure or risk. Demonstrate tenant boundaries, controlled source changes, an observable delivery process and recovery under realistic constraints. Distinguish verified evidence from proposals and identify residual risks. A reviewable repository and runbook matter more than the number of features enabled.",
+    "lab": "Deliver a tenant release, prove a refused operation, complete a failure drill, show observability and explain recovery plus the platform contract.",
+    "evidence": "Submit Git repository and PR, architecture, policy tests, recovery evidence, SLO/dashboard plan and service contract.",
+    "questions": [
+      {
+        "question": "What is strongest capstone evidence?",
+        "options": [
+          "Observed outcomes and explicit limitations",
+          "A green dashboard alone",
+          "A deployment diagram without tests"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "How should remaining risk be handled?",
+        "options": [
+          "Claim all risk eliminated",
+          "Document and assign ownership",
+          "Hide it"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What connects governance to delivery?",
+        "options": [
+          "Untracked edits",
+          "Shared admin passwords",
+          "Reviewed change, policy evidence and measurable result"
+        ],
+        "answer": 2
+      }
+    ],
+    "labPath": "sessions/32"
+  }
+]

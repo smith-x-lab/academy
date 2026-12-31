@@ -1,0 +1,11 @@
+spec:
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: gitops-web
+      namespace: mid-dev
+      jsonPointers:
+        - /spec/replicas
+  syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true

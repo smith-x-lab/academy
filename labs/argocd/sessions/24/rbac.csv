@@ -1,0 +1,6 @@
+p, role:team-a, applications, get, team-a/*, allow
+p, role:team-a, applications, sync, team-a/*, allow
+p, role:team-a, logs, get, team-a/*, allow
+p, role:team-b, applications, get, team-b/*, allow
+g, platform-team-a, role:team-a
+g, platform-team-b, role:team-b

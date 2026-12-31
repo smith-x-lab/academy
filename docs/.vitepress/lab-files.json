@@ -1,0 +1,550 @@
+{
+  "argocd:01": {
+    "own": [
+      "sessions/01/README.md"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:02": {
+    "own": [
+      "sessions/02/README.md"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:03": {
+    "own": [
+      "sessions/03/README.md"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:04": {
+    "own": [
+      "sessions/04/README.md",
+      "sessions/04/application.yaml"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:05": {
+    "own": [
+      "sessions/05/README.md"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:06": {
+    "own": [
+      "sessions/06/README.md"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:07": {
+    "own": [
+      "sessions/07/README.md",
+      "sessions/07/project.yaml"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:08": {
+    "own": [
+      "sessions/08/README.md"
+    ],
+    "shared": [
+      "apps/demo/content.yaml",
+      "apps/demo/deployment.yaml",
+      "apps/demo/disposable.yaml",
+      "apps/demo/service.yaml"
+    ]
+  },
+  "argocd:09": {
+    "own": [
+      "sessions/09/README.md",
+      "sessions/09/application.yaml",
+      "sessions/09/project.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:10": {
+    "own": [
+      "sessions/10/README.md",
+      "sessions/10/ignore-patch.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:11": {
+    "own": [
+      "sessions/11/README.md",
+      "sessions/11/policy-patch.yaml",
+      "sessions/11/prune-demo.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:12": {
+    "own": [
+      "sessions/12/README.md",
+      "sessions/12/health-cm.yaml",
+      "sessions/12/health-fixture.yaml",
+      "sessions/12/preflight.yaml",
+      "sessions/12/verify.yaml",
+      "sessions/12/wave-patch.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:13": {
+    "own": [
+      "sessions/13/README.md",
+      "sessions/13/multi-source.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/chart/Chart.yaml",
+      "intermediate/chart/templates/deployment.yaml",
+      "intermediate/chart/values.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml",
+      "intermediate/shared/metadata/configmap.yaml",
+      "intermediate/shared/notice/configmap.yaml"
+    ]
+  },
+  "argocd:14": {
+    "own": [
+      "sessions/14/README.md",
+      "sessions/14/applicationset.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:15": {
+    "own": [
+      "sessions/15/README.md",
+      "sessions/15/rbac-project-patch.yaml",
+      "sessions/15/rbac-test-cm.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:16": {
+    "own": [
+      "sessions/16/README.md",
+      "sessions/16/external-secret.example.yaml",
+      "sessions/16/hydrator.example.yaml",
+      "sessions/16/secret-consumer-patch.yaml",
+      "sessions/16/source-integrity.example.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:17": {
+    "own": [
+      "sessions/17/README.md",
+      "sessions/17/window-patch.yaml"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:18": {
+    "own": [
+      "sessions/18/README.md",
+      "sessions/18/gitops-validate.workflow.yaml",
+      "sessions/18/validate.sh"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:19": {
+    "own": [
+      "sessions/19/README.md"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:20": {
+    "own": [
+      "sessions/20/README.md"
+    ],
+    "shared": [
+      "intermediate/base/content.yaml",
+      "intermediate/base/deployment.yaml",
+      "intermediate/base/kustomization.yaml",
+      "intermediate/base/service.yaml",
+      "intermediate/overlays/dev/kustomization.yaml",
+      "intermediate/overlays/dev/release.yaml",
+      "intermediate/overlays/prod/kustomization.yaml",
+      "intermediate/overlays/prod/release.yaml",
+      "intermediate/overlays/stage/kustomization.yaml",
+      "intermediate/overlays/stage/release.yaml"
+    ]
+  },
+  "argocd:21": {
+    "own": [
+      "sessions/21/README.md",
+      "sessions/21/team-a-application.yaml",
+      "sessions/21/team-a-project.yaml",
+      "sessions/21/team-b-application.yaml",
+      "sessions/21/team-b-project.yaml"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:22": {
+    "own": [
+      "sessions/22/README.md",
+      "sessions/22/fault-drill.sh"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:23": {
+    "own": [
+      "sessions/23/README.md",
+      "sessions/23/capacity.py"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:24": {
+    "own": [
+      "sessions/24/README.md",
+      "sessions/24/rbac.csv",
+      "sessions/24/team-a-deployer.yaml"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:25": {
+    "own": [
+      "sessions/25/README.md",
+      "sessions/25/image-policy.yaml",
+      "sessions/25/trust-review.md"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:26": {
+    "own": [
+      "sessions/26/README.md",
+      "sessions/26/preview-appset.yaml",
+      "sessions/26/team-a-project-patch.yaml"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:27": {
+    "own": [
+      "sessions/27/README.md",
+      "sessions/27/deny-window.yaml",
+      "sessions/27/protected-configmap.yaml"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:28": {
+    "own": [
+      "sessions/28/README.md",
+      "sessions/28/cost.py",
+      "sessions/28/prometheus-rules.example.yaml"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:29": {
+    "own": [
+      "sessions/29/README.md",
+      "sessions/29/adoption-application.yaml",
+      "sessions/29/adoption-project.yaml",
+      "sessions/29/upgrade-checklist.md"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:30": {
+    "own": [
+      "sessions/30/README.md",
+      "sessions/30/recovery-checklist.md"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:31": {
+    "own": [
+      "sessions/31/README.md",
+      "sessions/31/invalid-example.yaml",
+      "sessions/31/platform-contract.md",
+      "sessions/31/pull-request-template.md",
+      "sessions/31/review.py"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  },
+  "argocd:32": {
+    "own": [
+      "sessions/32/README.md"
+    ],
+    "shared": [
+      "senior/scripts/bootstrap.sh",
+      "senior/scripts/check-context.sh",
+      "senior/tenants/adoption/kustomization.yaml",
+      "senior/tenants/adoption/release.yaml",
+      "senior/tenants/team-a-preview/kustomization.yaml",
+      "senior/tenants/team-a-preview/release.yaml",
+      "senior/tenants/team-a/kustomization.yaml",
+      "senior/tenants/team-a/release.yaml",
+      "senior/tenants/team-b/kustomization.yaml",
+      "senior/tenants/team-b/release.yaml"
+    ]
+  }
+}

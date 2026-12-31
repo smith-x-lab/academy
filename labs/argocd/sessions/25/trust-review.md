@@ -1,0 +1,5 @@
+# Supply-chain review exercise
+For the pinned release, locate trusted release checksums and provenance using upstream release documentation. Verify your platform-specific CLI according to instructions for that release; record the version and result, not secrets.
+For source integrity sketch a trust policy referencing a real administrator-verified public key. Use the Level 2 example in sessions/16 as a design baseline. Explain the difference between head and strict verification; don't enforce an unconfigured policy.
+For container trust, identify the source registry, immutable digest, verified signature / attestation and admission enforcement. The training CEL policy checks only digest syntax on regular containers. It does not verify an image exists or has an approved signature, and does not validate init or ephemeral containers; use a suitable admission solution for production.
+Use a destination-side secret controller, scoped identities, encryption at rest and rotation. Document separate read and write identities if hydration is used; never put secrets or real credentials in Git or rendered artifacts.

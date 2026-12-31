@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: adoption-web
+  namespace: argocd
+spec:
+  project: adoption
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: main
+    path: labs/argocd/senior/tenants/adoption
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform-adopt

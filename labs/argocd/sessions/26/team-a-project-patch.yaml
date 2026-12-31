@@ -1,0 +1,6 @@
+spec:
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: platform-a
+  - server: https://kubernetes.default.svc
+    namespace: platform-a-preview

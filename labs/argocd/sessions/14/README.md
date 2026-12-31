@@ -1,0 +1,22 @@
+# Session 14: ApplicationSets and app-of-apps
+
+**Goal:** Generate Applications with a list generator; distinguish generated specs from hand-maintained apps.
+
+Start from the previous session; run in the disposable kind-gitops-mid cluster. Check context.
+
+```bash
+sed "s|REPO_URL_PLACEHOLDER|$REPO_URL|g" sessions/14/applicationset.yaml | kubectl apply -f -
+kubectl get applicationsets,applications -n argocd
+```
+Wait for gitops-web-stage and gitops-web-prod records. They are manual sync apps by design.
+```bash
+for env in stage prod; do
+ argocd app sync "gitops-web-$env"
+ argocd app wait "gitops-web-$env" --health --sync --timeout 300
+ kubectl get deployments -n "mid-$env"
+done
+```
+Observe 2 and 3 replicas. Read the two parameters and strict template option. Explain why stage/prod do not manage dev. Compare list, Git-directory and cluster generators; sketch where a privileged bootstrap root Application could create the AppProject and ApplicationSet. The supplied project and ApplicationSet are applied directly by the instructor, not by a root app. No deletion exercise on the active set; read create-update policy and controller override prerequisites before enabling it.
+
+## Checkpoint
+Submit ApplicationSet file, generated app names, namespace and replica counts, and explanation of deletion protection.

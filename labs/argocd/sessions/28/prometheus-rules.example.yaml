@@ -1,0 +1,23 @@
+# Example for a cluster with Prometheus Operator; do not apply without that CRD.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gitops-platform
+spec:
+  groups:
+    - name: argocd-platform
+      rules:
+        - alert: ArgoCDApplicationUnknown
+          expr: argocd_app_info{sync_status="Unknown"} == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Investigate comparison or connection problems"
+        - alert: ArgoCDClusterConnectionLost
+          expr: argocd_cluster_connection_status == 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Check cluster credentials, network and API health"

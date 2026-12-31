@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  policy.default: ""
+  policy.csv: |
+    p, role:course-reviewer, applications, get, course-mid/*, allow
+    p, role:course-reviewer, applications, sync, course-mid/gitops-web-dev, allow
+    g, course-release-reviewers, role:course-reviewer
+  scopes: '[groups]'

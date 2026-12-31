@@ -1,0 +1,6 @@
+---
+layout: page
+search: false
+---
+
+<LegacyRedirect to="/courses/argocd/intermediate/session-16.html" />

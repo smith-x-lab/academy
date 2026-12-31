@@ -1,0 +1,62 @@
+---
+title: "GitOps and Argo CD concepts"
+description: "Distinguish desired state from live state; describe the pull-based reconciliation model; distinguish CI from CD."
+prev: {"text":"Course setup","link":"/courses/argocd/setup"}
+next: {"text":"02. Installation and configuration","link":"/courses/argocd/beginner/session-02"}
+---
+
+# 01. GitOps and Argo CD concepts
+
+<LessonMeta course="argocd" id="01" />
+
+## Learning objectives
+
+Distinguish desired state from live state; describe the pull-based reconciliation model; distinguish CI from CD.
+
+## Concepts
+
+When a deployment is launched directly by a CI pipeline, delivery stops when the pipeline exits. GitOps makes the desired configuration a versioned contract and introduces an ongoing reconciliation process. An image build still belongs in CI; Argo CD consumes deployable configuration. The application controller compares desired and observed resources; the repository server prepares manifests; the API server exposes the user interface and API. State comparison and workload health answer different questions.
+
+## Hands-on lab
+
+Compare declarative YAML with an intentionally changed live Deployment. Record both replica counts and explain which state would win if a reconciler were enforcing Git.
+
+<LabFiles course="argocd" id="01" />
+
+Start from the previous session. See the [root setup](/courses/argocd/setup).
+
+### Run the baseline
+```bash
+kind create cluster --name gitops-course
+kubectl config current-context
+kubectl get nodes
+kubectl create namespace baseline
+kubectl apply -n baseline -f apps/demo/
+kubectl rollout status deployment/gitops-web -n baseline --timeout=180s
+kubectl scale deployment/gitops-web -n baseline --replicas=2
+kubectl get deployment gitops-web -n baseline
+grep replicas apps/demo/deployment.yaml
+```
+Wait for two replicas; the file declares one. No GitOps controller corrects this baseline. Reapply the directory and see the count return to one. Record the comparison, then delete only the baseline namespace:
+```bash
+kubectl apply -n baseline -f apps/demo/
+kubectl delete namespace baseline
+```
+Keep the kind cluster for session 02.
+
+## Evidence and reflection
+
+Show the desired and live replica counts; explain why a plain kubectl apply is not continuous reconciliation.
+
+Record the evidence privately; never include credentials, private keys or real backups.
+
+## Knowledge check
+
+<LessonQuiz course="argocd" id="01" />
+
+<LessonComplete course="argocd" id="01" />
+
+## Further reading
+
+- [Argo CD documentation](https://argo-cd.readthedocs.io/en/stable/)
+- [Reference guide](https://academy.mlopsmena.com/en/guides/argo-cd/beginner)

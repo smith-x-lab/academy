@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: course-mid
+  namespace: argocd
+spec:
+  sourceRepos:
+  - REPO_URL_PLACEHOLDER
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: mid-dev
+  - server: https://kubernetes.default.svc
+    namespace: mid-stage
+  - server: https://kubernetes.default.svc
+    namespace: mid-prod
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+  - group: apps
+    kind: Deployment
+  - group: ''
+    kind: ConfigMap
+  - group: ''
+    kind: Service
+  - group: batch
+    kind: Job
+  orphanedResources:
+    warn: true

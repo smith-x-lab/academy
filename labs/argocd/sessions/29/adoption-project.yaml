@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: adoption
+  namespace: argocd
+spec:
+  sourceRepos:
+  - REPO_URL_PLACEHOLDER
+  destinations:
+  - server: https://kubernetes.default.svc
+    namespace: platform-adopt
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+  - group: apps
+    kind: Deployment
+  - group: ''
+    kind: Service
+  - group: ''
+    kind: ConfigMap
+  - group: batch
+    kind: Job
+  orphanedResources:
+    warn: true

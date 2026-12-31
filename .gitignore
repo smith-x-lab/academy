@@ -1,0 +1,10 @@
+*.secret
+.env
+*.kubeconfig
+*.rendered.yaml
+
+# VitePress local dependencies and generated assets
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/public/lab-files/

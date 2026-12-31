@@ -1,0 +1,9 @@
+spec:
+  roles:
+    - name: release-reviewer
+      description: Can view apps and sync development only
+      policies:
+        - p, proj:course-mid:release-reviewer, applications, get, course-mid/*, allow
+        - p, proj:course-mid:release-reviewer, applications, sync, course-mid/gitops-web-dev, allow
+      groups:
+        - course-release-reviewers

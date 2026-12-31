@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-web-dev
+  namespace: argocd
+spec:
+  project: course-mid
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: main
+    path: labs/argocd/intermediate/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mid-dev

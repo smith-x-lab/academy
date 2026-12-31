@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: team-b-web
+  namespace: argocd
+spec:
+  project: team-b
+  source:
+    repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: main
+    path: labs/argocd/senior/tenants/team-b
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform-b

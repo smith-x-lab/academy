@@ -1,0 +1,29 @@
+{
+  "id": "docker",
+  "title": "Docker",
+  "subtitle": "Containers and application packaging",
+  "description": "Planned learning path for images, containers, Dockerfiles, networking, volumes and Compose.",
+  "category": "Containers & runtime",
+  "status": "draft",
+  "icon": "container",
+  "labRoot": "labs/docker",
+  "version": "",
+  "prerequisites": [],
+  "references": [
+    {
+      "text": "Docker guide inspiration",
+      "url": "https://academy.mlopsmena.com/en/guides/docker/beginner"
+    }
+  ],
+  "levels": [
+    {
+      "id": "beginner",
+      "title": "Docker Fundamentals",
+      "code": "DOCKER-101",
+      "description": "Planned course on the container lifecycle, images and practical Docker workflows.",
+      "prerequisite": "Basic command-line familiarity",
+      "source": "https://academy.mlopsmena.com/en/guides/docker/beginner",
+      "sharedPaths": []
+    }
+  ]
+}

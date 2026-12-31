@@ -1,0 +1,12 @@
+# Intentionally invalid course review fixture. NEVER apply.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rejected-fixture
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      allowEmpty: true

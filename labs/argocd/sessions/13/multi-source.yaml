@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mid-shared
+  namespace: argocd
+spec:
+  project: course-mid
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mid-dev
+  sources:
+  - repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: main
+    path: labs/argocd/intermediate/shared/notice
+  - repoURL: REPO_URL_PLACEHOLDER
+    targetRevision: main
+    path: labs/argocd/intermediate/shared/metadata

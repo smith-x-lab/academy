@@ -1,0 +1,10 @@
+# DESIGN ONLY. Requires a hydrator-enabled install and scoped push credential.
+spec:
+  sourceHydrator:
+    drySource:
+      repoURL: REPO_URL_PLACEHOLDER
+      targetRevision: main
+      path: labs/argocd/intermediate/overlays/prod
+    syncSource:
+      targetBranch: hydrated-prod
+      path: labs/argocd/rendered/prod

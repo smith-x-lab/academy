@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: protected-demo
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=confirm
+data:
+  purpose: "Practice approval using a disposable object"

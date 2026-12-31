@@ -1,0 +1,12 @@
+# Platform service contract — fill with your team
+- Customers / eligibility:
+- Supported source formats and versions:
+- Team onboarding request, approver and owner:
+- SLO: merge-to-healthy, freshness, availability; window and measurement source:
+- Incident response and communications:
+- Platform team vs application owner duties:
+- Security boundaries, privileged changes and emergency approval:
+- Recovery objectives / data owner:
+- Version support and planned maintenance:
+- Cost allocation and review:
+- Not in scope: building images, provisioning cloud infrastructure, secret value management, traffic rollout decisions.

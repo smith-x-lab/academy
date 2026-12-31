@@ -1,0 +1,11 @@
+# DESIGN ONLY. Configure a real trusted GPG public key before enforcement.
+spec:
+  sourceIntegrity:
+    git:
+      policies:
+        - repos:
+            - REPO_URL_PLACEHOLDER
+          gpg:
+            mode: head
+            keys:
+              - TRUSTED_KEY_ID
